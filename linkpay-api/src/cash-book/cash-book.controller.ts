@@ -97,6 +97,12 @@ class CreateExpenseDto {
   @IsString()
   @MaxLength(500)
   description!: string;
+
+  @ApiPropertyOptional({ description: "Identifiant créé sur l'appareil (saisie hors ligne) : la dépense n'est enregistrée qu'une fois" })
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  client_ref?: string;
 }
 
 class RejectExpenseDto {

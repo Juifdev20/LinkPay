@@ -129,3 +129,26 @@ registerOutboxHandler('cash.movement', {
   send: (op) => api.post(`/merchants/${op.payload.merchant_id}/cash-register/sessions/${op.payload.session_id}/movements`, { ...op.payload.body, client_ref: op.id }),
   invalidate: (op) => [['cash-session-detail', op.payload.session_id]],
 });
+
+export interface CashExpensePayload {
+  merchant_id: string;
+  amount_cents: number;
+  currency: 'CDF' | 'USD';
+  category: string;
+  description: string;
+}
+
+/**
+ * A station expense written down without network. It counts as pending on the screen at once; the server records it
+ * once (client_ref) when it arrives, dated at the moment of sending. Refused (day closed, earlier day still open)
+ * → kept aside in Synchronisation with the reason.
+ */
+registerOutboxHandler('cash.expense', {
+  send: (op) => {
+    const p = op.payload as CashExpensePayload;
+    return api.post(`/merchants/${p.merchant_id}/cash-book/expenses`, {
+      amount_cents: p.amount_cents, currency: p.currency, category: p.category, description: p.description, client_ref: op.id,
+    });
+  },
+  invalidate: () => [['cash-day'], ['cash-expenses'], ['cash-month'], ['cash-report']],
+});

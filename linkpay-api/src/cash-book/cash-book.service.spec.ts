@@ -238,6 +238,22 @@ describe('CashBookService', () => {
       expect(row.approved_by).toBe('boss');
     });
 
+    it('an expense written offline and sent twice is recorded once (client_ref)', async () => {
+      const existing = { id: 'e-first', merchant_id: 'st1', client_ref: 'ref-1', status: 'pending', amount_cents: 2000 };
+      const t = setup({}, (q) => (q.target === 'organization_expenses' && q.calls.some((c) => c.method === 'eq' && c.args[0] === 'client_ref') && q.calls.some((c) => c.method === 'maybeSingle') ? { data: existing } : undefined));
+      const row: any = await t.service.createExpense('st1', { ...dto, client_ref: 'ref-1' }, 'u1', 'vendeur', 'org1');
+      expect(row.id).toBe('e-first');
+      expect(t.notifications.create).not.toHaveBeenCalled();
+      expect(t.fake.queries.some((q) => q.target === 'organization_expenses' && q.calls.some((c) => c.method === 'insert'))).toBe(false);
+    });
+
+    it('the first send of an offline expense stores its client_ref', async () => {
+      const t = setup({}, (q) => (q.target === 'organization_expenses' && q.calls.some((c) => c.method === 'eq' && c.args[0] === 'client_ref') && !q.calls.some((c) => c.method === 'insert') ? { data: null } : undefined));
+      await t.service.createExpense('st1', { ...dto, client_ref: 'ref-2' }, 'u1', 'vendeur', 'org1');
+      const insert = t.fake.queries.find((q) => q.target === 'organization_expenses' && q.calls.some((c) => c.method === 'insert'))!;
+      expect(insert.calls.find((c) => c.method === 'insert')!.args[0].client_ref).toBe('ref-2');
+    });
+
     it('an expense is an outflow on the day it is approved, not the day it was written', async () => {
       const t = setup({ expenses: [{ id: 'old', amount_cents: 900, description: 'Taxi', category: 'Transport', status: 'approved', created_by: 'u1', created_at: '2026-10-21T15:00:00Z', approved_at: '2026-10-22T09:00:00Z' }] });
       const today: any = await t.service.dayView('st1', '2026-10-22', 'CDF', 'u1', 'caissier', 'org1');

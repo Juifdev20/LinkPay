@@ -24,6 +24,9 @@ import { Select } from '@/components/ui/select';
 import { SecretForm } from '@/components/cash/SecretForm';
 import { ArchivesTab } from '@/components/cash/Binders';
 import { useCashUnlockPrompt } from '@/lib/cash-unlock-prompt';
+import { enqueue, newClientRef, usePendingOps } from '@/lib/outbox';
+import { isNetworkError, useOnline } from '@/lib/network';
+import { Link } from 'react-router-dom';
 
 type Currency = 'CDF' | 'USD';
 type Tab = 'today' | 'book' | 'reports' | 'archives' | 'expenses';
@@ -188,7 +191,7 @@ export default function CaissePage() {
       {closing && day.data && (
         <CloseSheet data={day.data} currency={currency} base={base} pdfMeta={pdfMeta} onDone={() => { setClosing(false); refresh(); }} onCancel={() => setClosing(false)} />
       )}
-      {expenseOpen && <ExpenseSheet currency={currency} base={base} isManager={isManager} onDone={() => { setExpenseOpen(false); refresh(); }} onCancel={() => setExpenseOpen(false)} />}
+      {expenseOpen && <ExpenseSheet currency={currency} base={base} stationId={stationId} isManager={isManager} onDone={() => { setExpenseOpen(false); refresh(); }} onCancel={() => setExpenseOpen(false)} />}
       {secretOpen && (
         <FormSheet onClose={() => setSecretOpen(false)} title="Code secret de déverrouillage">
           <SecretForm change={!!day.data?.secret_set} merchantId={stationId!} onDone={() => { setSecretOpen(false); refresh(); }} />
@@ -212,6 +215,9 @@ function Stat({ label, value, tone }: { label: string; value: string; tone?: 'in
 
 function TodayTab({ q, currency, canWrite, isManager, pdfMeta, stationId, base, onDate, onClose, onReopen, onExpense, onUnlock, onSecret }: any) {
   const d = q.data;
+  const online = useOnline();
+  const waiting = usePendingOps();
+  const queuedExpenses = waiting.filter((o) => o.kind === 'cash.expense' && o.payload?.merchant_id === stationId && o.payload?.currency === d?.currency);
   if (q.isLoading || !d) return <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
   if (q.isError) return <p className="py-8 text-center text-sm text-destructive">{errorText(q.error, 'Impossible de charger la caisse.')}</p>;
 
@@ -225,6 +231,16 @@ function TodayTab({ q, currency, canWrite, isManager, pdfMeta, stationId, base, 
 
   return (
     <div className="space-y-4">
+      {!online && (
+        <p className="rounded-xl bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-400">
+          Hors ligne : chiffres enregistrés sur ce téléphone{q.dataUpdatedAt ? ` (mis à jour à ${hour(new Date(q.dataUpdatedAt).toISOString())})` : ''}. Les ventes et dépenses faites maintenant partiront dès le retour du réseau.
+        </p>
+      )}
+      {waiting.length > 0 && (
+        <Link to="/dashboard/sync" className="block rounded-xl border border-primary/30 bg-primary/5 p-3 text-xs font-medium text-foreground">
+          {waiting.length} opération(s) en attente d’envoi — voir Synchronisation
+        </Link>
+      )}
       {d.previous_unclosed_day && (
         <Card className="space-y-2 border-rose-500/40 bg-rose-500/10 p-4">
           <p className="flex items-start gap-2 text-sm font-semibold text-rose-600 dark:text-rose-400">
@@ -281,7 +297,8 @@ function TodayTab({ q, currency, canWrite, isManager, pdfMeta, stationId, base, 
           {canWrite && d.is_today && (
             <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3">
               <p className="text-sm text-foreground">Boutique fermée : aucune vente n’est possible. Urgence ? Déverrouillez avec votre code secret et un motif (tracé).</p>
-              <Button variant="outline" size="sm" className="mt-2" onClick={() => onUnlock(closing)}><LockOpen className="mr-1.5 h-4 w-4" /> Déverrouiller (urgence)</Button>
+              <Button variant="outline" size="sm" className="mt-2" disabled={!online} onClick={() => onUnlock(closing)}><LockOpen className="mr-1.5 h-4 w-4" /> Déverrouiller (urgence)</Button>
+              {!online && <p className="mt-1 text-xs text-muted-foreground">Le déverrouillage vérifie votre code sur le serveur : il a besoin du réseau.</p>}
             </div>
           )}
         </Card>
@@ -307,9 +324,11 @@ function TodayTab({ q, currency, canWrite, isManager, pdfMeta, stationId, base, 
               <Button size="sm" variant="outline" onClick={() => onDate(blocked.split(':')[1])}>Aller à la journée du {dayLabel(blocked.split(':')[1], false)}</Button>
             )}
             <div className="flex flex-wrap gap-2">
-              <Button disabled={!d.can_close || d.secret_set === false} onClick={onClose}><Scale className="mr-2 h-4 w-4" /> Clôturer la caisse</Button>
+              <Button disabled={!d.can_close || d.secret_set === false || !online || waiting.length > 0} onClick={onClose}><Scale className="mr-2 h-4 w-4" /> Clôturer la caisse</Button>
               <Button variant="outline" onClick={onExpense}><Receipt className="mr-2 h-4 w-4" /> Dépense</Button>
             </div>
+            {!online && <p className="text-xs font-medium text-amber-700 dark:text-amber-400">La clôture a besoin du réseau : le comptage est comparé aux chiffres du serveur.</p>}
+            {online && waiting.length > 0 && <p className="text-xs font-medium text-amber-700 dark:text-amber-400">{waiting.length} opération(s) faite(s) hors ligne ne sont pas encore envoyées : synchronisez d’abord, sinon l’écart serait faux.</p>}
             <p className="text-xs text-muted-foreground">Comptez les espèces de la caisse : la journée est ensuite verrouillée et alimente les rapports.</p>
           </Card>
         )
@@ -343,6 +362,25 @@ function TodayTab({ q, currency, canWrite, isManager, pdfMeta, stationId, base, 
           </ul>
         )}
       </Card>
+
+      {queuedExpenses.length > 0 && (
+        <Card className="overflow-hidden border-primary/30">
+          <div className="flex items-center justify-between border-b border-border bg-primary/5 px-4 py-2 text-xs font-medium text-primary">
+            <span>Dépenses à envoyer ({queuedExpenses.length})</span><span>Hors ligne</span>
+          </div>
+          <ul className="divide-y divide-border">
+            {queuedExpenses.map((o) => (
+              <li key={o.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium text-foreground">{o.payload.category} · {o.payload.description}</p>
+                  <p className="truncate text-xs text-muted-foreground">{o.status === 'error' ? `Refusée : ${o.error || 'voir Synchronisation'}` : 'Sera envoyée dès que le réseau revient'}</p>
+                </div>
+                <span className="flex-shrink-0 font-semibold text-muted-foreground">{money(o.payload.amount_cents, currency)}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       {d.pending_expenses_list?.length > 0 && (
         <Card className="overflow-hidden border-amber-500/30">
@@ -780,13 +818,26 @@ function RejectSheet({ expense, base, onDone, onCancel }: any) {
   );
 }
 
-function ExpenseSheet({ currency, base, isManager, onDone, onCancel }: any) {
+function ExpenseSheet({ currency, base, stationId, isManager, onDone, onCancel }: any) {
+  const online = useOnline();
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState(EXPENSE_CATEGORIES[0]);
   const [description, setDescription] = useState('');
   const cents = amount.trim() ? toCents(amount) : NaN;
   const m = useMutation({
-    mutationFn: async () => (await api.post(`${base}/expenses`, { amount_cents: cents, currency, category, description: description.trim() })).data,
+    mutationFn: async () => {
+      const body = { amount_cents: cents, currency, category, description: description.trim() };
+      const ref = newClientRef();
+      const queue = () => { enqueue('cash.expense', `Dépense : ${body.description}`, { merchant_id: stationId, ...body }, `${category} · ${currency}`, ref); return { queued: true }; };
+      // No network: written down on the phone, sent later (the server keeps one copy whatever the number of sends).
+      if (!online) return queue();
+      try {
+        return (await api.post(`${base}/expenses`, { ...body, client_ref: ref })).data;
+      } catch (e) {
+        if (isNetworkError(e)) return queue();
+        throw e;
+      }
+    },
     onSuccess: onDone,
   });
   return (
@@ -814,6 +865,7 @@ function ExpenseSheet({ currency, base, isManager, onDone, onCancel }: any) {
         <Button className="w-full" disabled={!Number.isFinite(cents) || cents <= 0 || description.trim().length < 3 || m.isPending} onClick={() => m.mutate()}>
           {m.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Enregistrer
         </Button>
+        {!online && <p className="rounded-xl bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-400">Pas de réseau : la dépense est gardée sur ce téléphone et sera envoyée dès que la connexion revient.</p>}
         {!isManager && <p className="text-xs text-muted-foreground">La dépense sera déduite de la caisse après validation du gérant ou du patron ; vous serez notifié.</p>}
       </div>
     </FormSheet>

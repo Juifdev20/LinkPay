@@ -3,6 +3,20 @@
 Journal des décisions non triviales, les plus récentes en haut. À lire avant de toucher aux paiements, aux retraits ou
 à la base. Toute nouvelle décision importante ajoute une section ici. L'état du travail et ce qui reste : `docs/REPRISE.md`.
 
+
+## 28/10/2026 — Caisse offline-first (migration 091)
+
+Règle du patron : **toute fonctionnalité est offline-first** (rappelée dans `AGENTS.md`). Pour la Caisse :
+- **Lecture** : les écrans (jour, mois, rapports, classeurs, dépenses) viennent du cache persistant ; bandeau « Hors ligne : chiffres
+  enregistrés sur ce téléphone (mis à jour à HH:MM) ».
+- **Dépense hors ligne** : file `cash.expense` (`client_ref` = id d'appareil) ; affichée « à envoyer » ; le serveur l'enregistre **une
+  seule fois** (index unique `(merchant_id, client_ref)`, **migration 091**) et la date à l'envoi. Refusée (journée close, journée
+  précédente ouverte) → mise de côté dans Synchronisation avec la raison.
+- **Clôture** : exige le réseau **et** une file vide (sinon l'écart serait faux). **Déverrouillage d'urgence** : réseau requis (le code
+  est vérifié côté serveur, avec blocage après 5 essais). **Ventes hors ligne** (`pos.offline-sale`, `sales.offline`) : toujours
+  acceptées, elles portent leur date ; le verrou de journée ne vise que les ventes en ligne.
+- Migrations de la Caisse renumérotées **089/090** après la fusion avec celles du collègue (087/088).
+
 ---
 
 ## 26/10/2026 — Caisse de station : clôture quotidienne, livre de caisse, rapports (migration 089)

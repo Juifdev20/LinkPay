@@ -691,13 +691,22 @@ export class CashBookService {
 
   async createExpense(
     merchantId: string,
-    data: { amount_cents: number; currency: string; category: string; description: string },
+    data: { amount_cents: number; currency: string; category: string; description: string; client_ref?: string },
     callerId: string,
     callerRole: string,
     callerOrgId: string | undefined,
   ) {
     const { merchant, isManager } = await this.access(merchantId, callerId, callerRole, callerOrgId, true);
     this.assertCurrency(data.currency);
+    // Written down offline and sent more than once (lost answer, app killed): the first copy is the only one.
+    const clientRef = data.client_ref?.trim() || null;
+    const already = async () => {
+      if (!clientRef) return null;
+      const { data: found, error } = await this.db.from('organization_expenses').select('*').eq('merchant_id', merchantId).eq('client_ref', clientRef).maybeSingle();
+      return error ? null : found;
+    };
+    const first = await already();
+    if (first) return first;
     if (!Number.isInteger(data.amount_cents) || data.amount_cents <= 0) throw new BadRequestException('Montant invalide.');
     const category = (data.category || '').trim();
     const description = (data.description || '').trim();
@@ -721,8 +730,13 @@ export class CashBookService {
       created_at: now,
       status: isManager ? 'approved' : 'pending',
       ...(isManager ? { approved_by: callerId, approved_at: now } : {}),
+      ...(clientRef ? { client_ref: clientRef } : {}),
     }).select().single();
-    if (error) throw new Error(`Failed to record the expense: ${error.message}`);
+    if (error) {
+      if ((error as any).code === '23505') { const dup = await already(); if (dup) return dup; }
+      if (clientRef && /client_ref/.test(error.message)) this.logger.error('organization_expenses.client_ref missing — run migration 091');
+      throw new Error(`Failed to record the expense: ${error.message}`);
+    }
 
     await this.auditService.log({
       user_id: callerId, action: 'station_expense_created', entity_type: 'organization_expense', entity_id: expense.id,

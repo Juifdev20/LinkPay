@@ -10,6 +10,13 @@ reste). Toute décision non triviale ajoute une section à `DECISIONS.md`.
 - Base : Supabase (Postgres, RLS). Migrations SQL écrites à la main dans `linkpay-api/supabase/migrations/NNN_*.sql`,
   exécutées dans l'éditeur SQL de Supabase (pas de CLI). Déploiement : Render (`render.yaml`, fusion dans `main`).
 
+## Offline-first (obligatoire pour toute nouvelle fonctionnalité)
+Le logiciel doit marcher sans réseau. Toute fonctionnalité se pense d'abord hors ligne : lecture depuis le cache persistant
+(react-query), écritures simples dans la file `lib/outbox.ts` (`enqueue`, handler dans `lib/outbox-handlers.ts`, `client_ref`
+= identifiant d'appareil, serveur idempotent), bannière hors ligne, opérations en attente visibles (Synchronisation). Seul ce
+qui déplace de l'argent ou dépend d'un secret / de l'horloge du serveur exige le réseau, avec un message clair
+(`RequireOnline`). Voir `DECISIONS.md` (« Caisse offline-first »).
+
 ## Règles d'argent (non négociables)
 - **FlexPaie est le seul prestataire.** Pas de prestataire simulé (`mock`), pas de CinetPay : ne pas les réintroduire.
   Sans `PSP_PROVIDER` réel, l'API refuse les paiements.
