@@ -12,7 +12,7 @@ verrouillée après clôture (déverrouillage d'urgence par code secret personne
 journée précédente avant d'opérer, dépenses du vendeur à valider par le gérant/patron (sortie de caisse seulement à la validation),
 livre de caisse mensuel, rapports jour/semaine/mois/année, classeurs d'archives par année (PDF professionnels signés).
 Détail et raisons : `DECISIONS.md`, section « Caisse de station » (26/10). Écran : `/dashboard/organization/cash`.
-- **Migrations 087 puis 088 à exécuter en production** (déjà passées sur la base de développement) ; `supabase/base_test.sql` régénéré.
+- **Migrations 089 puis 090 (anciennement 087/088 : numéros pris par le collègue ; contenu identique) à exécuter en production** (déjà passées sur la base de développement) ; `supabase/base_test.sql` régénéré.
 - **Secteurs** : électronique testé sur téléphone (station Kasindi) ; supermarché/alimentation couvert par les tests jest et la
   lecture du code (caisse, tickets, sessions) mais **pas encore testé sur un compte réel** — à faire avant la fusion.
 - Le patron a un bouton « Caisse » et un bandeau « à clôturer » sur son accueil ; gérant et vendeur/caissier ont les leurs.
@@ -23,6 +23,7 @@ et marge, fournisseurs, rapport des vendeurs, rôles du stock, réseau de fourni
 du modèle économique. Migrations `083` et `084` à exécuter, puis le prix CDF de l'abonnement Fournisseur.
 
 ## En place
+- **Bureau d'échange CDF ↔ USD** (28/10) — `docs/BUREAU_ECHANGE.md`. Migration `088` à exécuter ; **livré fermé** ; point légal BCC, taux, limites et validation des premiers comptes à faire avant l'ouverture.
 - Nouvelle interface (maquette 2026, clair et sombre) pour client et marchand — `DECISIONS.md` (21/10 soir). Migration `072` (taux indicatif) à exécuter.
 - Carte ScanLinkPay (impression, activation, paiement par scan avec PIN) — `docs/carte/`.
 - FlexPaie : encaissement Mobile Money et carte bancaire, vérification et rattrapage automatiques — `docs/FLEXPAIE.md`.

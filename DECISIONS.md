@@ -5,7 +5,7 @@ Journal des décisions non triviales, les plus récentes en haut. À lire avant 
 
 ---
 
-## 26/10/2026 — Caisse de station : clôture quotidienne, livre de caisse, rapports (migration 087)
+## 26/10/2026 — Caisse de station : clôture quotidienne, livre de caisse, rapports (migration 089)
 
 Demande du propriétaire : le vendeur et le caissier étant un seul rôle, chaque station a sa **caisse** tenue par son
 vendeur/caissier, avec clôture chaque jour, rapports (jour, semaine, mois, année) et **livre de caisse mensuel**
@@ -28,7 +28,7 @@ vendeur/caissier, avec clôture chaque jour, rapports (jour, semaine, mois, ann�
 - **Dépenses de station** (`organization_expenses` + `category`, `status`) : saisies par le vendeur/caissier (catégorie et motif
   obligatoires) → `pending`, **PAS une sortie** tant que le gérant/patron ne les a pas validées (ou rejetées, motif). À la validation elles deviennent une sortie datée de la validation (`approved_at`), déduite de la caisse, et le vendeur reçoit une notification claire ; le
   patron/gérant saisit directement en `approved`. Refusées si la journée du jour est clôturée.
-- **Journée clôturée = boutique fermée** (migration 088) : plus de nouvelle vente (Ventes : création et paiement espèces ; caisse :
+- **Journée clôturée = boutique fermée** (migration 090) : plus de nouvelle vente (Ventes : création et paiement espèces ; caisse :
   ouverture de session et mouvements) tant que la journée du jour est clôturée dans la devise concernée (`CashDayLockService`,
   erreur 403 `CASH_DAY_CLOSED`). Les ventes hors ligne déjà faites avant sont toujours acceptées (elles portent leur date).
 - **Classeurs d'archives** (onglet « Classeurs » de la Caisse) : un classeur à levier **par année** (couleurs de l'image du patron :
@@ -52,8 +52,55 @@ vendeur/caissier, avec clôture chaque jour, rapports (jour, semaine, mois, ann�
   Le gérant/patron garde la réouverture sans code (motif seul).
 - **Écrans** : « Caisse & clôture » (`/dashboard/organization/cash`) : Aujourd'hui, Livre de caisse, Rapports, Dépenses ;
   PDF (livre mensuel, rapport, reçu de clôture) et CSV via le partage Android. Bandeau « Caisse du jour à clôturer » sur les accueils.
-- **Migrations 087 puis 088 à exécuter** (LinkPay Test d'abord, puis production), puis `node supabase/construire-base-test.js` et commit de
+- **Migrations 089 puis 090 (numérotées 087/088 avant la fusion avec les migrations du collègue : même contenu, déjà exécutées sous ce nom) à exécuter** (LinkPay Test d'abord, puis production), puis `node supabase/construire-base-test.js` et commit de
   `supabase/base_test.sql`.
+
+## 28/10/2026 (soir) — « Annuler » sur l'écran de code PIN ramène à l'étape précédente
+
+Constat du propriétaire : sur l'écran bleu du clavier numérique, « Annuler » refermait seulement le clavier et laissait la
+page derrière sur une étape « Code PIN » réduite à quatre cases vides (ni récapitulatif, ni bouton utile : il fallait
+retoucher les cases ou le petit « Retour »). Ce n'était pas un défaut de sécurité, mais une impasse d'ergonomie, répétée
+partout où l'étape de code est une page à elle seule.
+- `PinInput` reçoit `onCancel` : en plus de fermer le clavier, il quitte l'étape. Retrait, envoi, paiement d'une facture et
+  Bureau d'échange reviennent au **récapitulatif**. Création du PIN : « Annuler » quitte la page ; changement du PIN : remonte
+  d'une étape (confirmation → nouveau code → code actuel → sortie).
+- **Pas modifiés** (choix) : les formulaires qui entourent déjà le champ de leurs propres boutons (dialogue de paiement par
+  carte, confirmation du code d'accès, activation de la carte, épargne, tontine, abonnements, mode Pro, fournisseur,
+  réglage du code d'accès) : après « Annuler » on y retrouve un formulaire complet, pas une page vide. L'écran de
+  verrouillage de l'application n'a pas d'« Annuler » et n'a pas changé.
+
+---
+
+## 28/10/2026 — Bureau d'échange (CDF ↔ USD) et champ de montant commun
+
+Demande du propriétaire : qu'un client change ses francs en dollars (et l'inverse) dans ScanLinkPay, à des taux fixés par
+le super admin, avec un gain pour ScanLinkPay. Détails, mise en service et risques : **`docs/BUREAU_ECHANGE.md`**. Migration `088`.
+
+- **Deux prix, comme un vrai bureau de change** : prix d'achat du dollar (le client donne des dollars) et prix de vente
+  (il donne des francs). Le gain est l'écart, plus mesuré contre un taux du marché facultatif. Remplace l'idée première d'une
+  « marge par sens » que le propriétaire a jugée incompréhensible. **Aucun autre frais** : le client voit un seul taux.
+- **Livré fermé** (`exchange_settings.enabled = false`) : l'échange de devises est encadré par la BCC (même réserve que les
+  portefeuilles, migration `006`). Aucun bouton n'apparaît avant l'ouverture par le super admin.
+- **Qui** : clients, marchands, patrons ; **pas les employés** (décision du propriétaire). Et il faut un **compte validé** : version 1 =
+  demande d'un seul toucher puis validation à la main par l'équipe (aucune photo de pièce dans l'application pour l'instant,
+  elle viendra plus tard).
+- **Où** : bouton « Bureau d'échange » **hors de la carte du solde**, au-dessus de « Mes dépenses » (même composant
+  `ShortcutButton`). Choix du propriétaire : la carte ne doit pas grandir et ses quatre boutons restent identiques ; cinq
+  boutons côte à côte ne tenaient pas (« Recharger » débordait à 360 px, mesuré sur les vrais boutons).
+- **Sécurité de l'argent** : offre garantie 60 s à usage unique, PIN (même écran que les retraits), fonction SQL atomique
+  avec limites revérifiées sous le verrou du portefeuille, idempotence, pause automatique si les taux ont plus de 24 h,
+  confirmation supplémentaire pour un taux très éloigné du précédent, code d'authentification pour changer taux, limites et
+  état du service. Pas de contrôle d'intégrité de l'appareil : l'argent ne quitte pas le portefeuille (ce contrôle est
+  réservé aux envois et retraits).
+- **Un échange n'est pas une dépense** : « Mes dépenses » l'ignore (`EXCHANGE_OUT`).
+- **Trésorerie** : un échange déplace ce que ScanLinkPay doit dans chaque devise, pas l'argent réel : « disponible » peut
+  devenir négatif en francs ; il faut alors convertir de vrais dollars. Les gains (en francs, argent de test exclu) sont
+  ajoutés aux recettes de la page Trésorerie.
+- **Champ de montant commun** : `AmountEntry` (grand champ de « Recharger ») devient réutilisable (centimes pour les
+  dollars, devise fixée ailleurs, « Tout ») ; `AmountInput` (champ nu) remplace le `type="number"` de « Envoyer » et
+  « Retirer » ; règles communes dans `lib/amount.ts`. Tous ouvrent le clavier **numérique du téléphone** ; les écrans de PIN et
+  de code (clavier bleu `PinInput`) n'ont pas changé. Les autres champs de montant (caisse, stock, tontines…) ouvraient déjà
+  un clavier numérique (`type="number"` ou `inputMode`) et n'ont pas été touchés.
 
 ---
 
@@ -725,3 +772,14 @@ Si le code part avant les migrations : 067 → la page manuelle reste correcte ;
 - Ancien retrait déjà payé à la main mais non marqué, renvoyé à l'activation (d'où « vider la page »).
 - Statut de vérification : si FlexPaie utilisait un autre code que 2 pour « en cours », un retrait serait remboursé à
   tort ; les tests réels de 100 CDF le montreraient tout de suite.
+
+## Sons et voix : bip de scan, voix de femme, alertes de stock répétées, messages Mobile Money (27/10/2026)
+
+- **Voix** : clips enregistrés (ElevenLabs, voix « Delphine ») dans `linkpay-web/public/sounds/voice` — « Please try again » en anglais, le reste en français ; même voix sur tous les téléphones, hors ligne (préchargés par le
+  service worker). Le nom du produit d'une alerte de stock est lu par la voix de l'appareil. Bip et voix suivent le volume média ; chacun se coupe dans Paramètres › Application. « Votre solde est suffisant » n'est PAS annoncé :
+  la réussite d'un paiement a déjà son message, seul l'échec (« Solde insuffisant », « Paiement échoué ») mérite la voix.
+- **Alerte de stock** : un article qui franchit son seuil est annoncé (déjà le cas), puis rappelé toutes les 24 h par un cron horaire (`StockService.sendLowStockReminders`, colonne `stock_items.low_alert_sent_at`)
+  tant que le stock n'est pas rechargé. Chaque utilisateur peut la couper pour un article ou en bloc (`stock_alert_mutes`, migration 087 à appliquer sur Test puis Prod). Application fermée : push FCM avec canaux Android
+  `stock_alert` / `stock_out` (sonnerie = la voix, `res/raw`).
+- **Messages d'échec Mobile Money** : `explainMobileMoneyRefusal` traduit le refus du fournisseur (solde, PIN, limite, numéro, réseau) en phrase claire avec l'opérateur du numéro ; un message qui parle du solde MARCHAND n'est pas
+  attribué au payeur. Après un paiement lancé puis échoué, FlexPaie ne dit jamais POURQUOI : l'écran liste les causes usuelles, la plus probable d'abord (`mobileMoneyFailedAdvice`).

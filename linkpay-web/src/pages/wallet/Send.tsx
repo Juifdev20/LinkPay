@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { announcePaymentError } from '@/lib/sound';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
@@ -11,6 +12,8 @@ import { formatCurrency } from '@/lib/utils';
 import { FormSheet } from '@/components/FormSheet';
 import { PaymentMethodPicker, PaymentMethodId } from '@/components/payment/PaymentMethodPicker';
 import { MobileMoneyFields } from '@/components/payment/MobileMoneyFields';
+import { AmountInput } from '@/components/payment/AmountInput';
+import { ExchangeSuggestion } from '@/components/exchange/ExchangeSuggestion';
 import { MobileMoneyWaiting } from '@/components/payment/MobileMoneyWaiting';
 import { PaymentStep } from '@/components/payment/PaymentStep';
 import { TopupStatusCard } from '@/components/TopupStatusCard';
@@ -191,7 +194,9 @@ export default function SendPage() {
         setStep('pending');
         return;
       }
-      setError(err.response?.data?.message || 'Le transfert a échoué');
+      const message = err.response?.data?.message || 'Le transfert a échoué';
+      announcePaymentError(message);
+      setError(message);
       setStep('confirm');
     }
   };
@@ -211,7 +216,9 @@ export default function SendPage() {
       queryClient.invalidateQueries({ queryKey: ['wallet'] });
       setStep('success');
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Le transfert a échoué');
+      const message = err.response?.data?.message || 'Le transfert a échoué';
+      announcePaymentError(message);
+      setError(message);
       setPin('');
       setStep('pin');
     }
@@ -332,7 +339,7 @@ export default function SendPage() {
             <p className="text-sm text-muted-foreground mb-6">
               Confirmez l'envoi de {formatCurrency(amountCents, currency)} à {recipient?.display_name}
             </p>
-            <PinInput value={pin} onChange={handlePinComplete} length={4} autoFocus title="Confirmer l'envoi" hint={`Envoi de ${formatCurrency(amountCents, currency)} à ${recipient?.display_name}`} message={error} />
+            <PinInput value={pin} onChange={handlePinComplete} length={4} autoFocus title="Confirmer l'envoi" hint={`Envoi de ${formatCurrency(amountCents, currency)} à ${recipient?.display_name}`} message={error} onCancel={() => { setPin(''); setError(''); setStep('confirm'); }} />
           </CardContent>
         </Card>
       </div>
@@ -466,14 +473,10 @@ export default function SendPage() {
         <div className="space-y-2">
           <Label htmlFor="amount" className="font-semibold">Montant</Label>
           <div className="flex h-14 items-center rounded-2xl border border-border bg-card px-4 shadow-soft focus-within:ring-2 focus-within:ring-ring">
-            <input
+            <AmountInput
               id="amount"
-              type="number"
-              inputMode="decimal"
-              step="0.01"
-              placeholder="0"
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
+              onChange={setAmount}
               required
               autoFocus
               className="min-w-0 flex-1 bg-transparent text-2xl font-bold text-foreground outline-none placeholder:text-muted-foreground/50"
@@ -507,6 +510,8 @@ export default function SendPage() {
             })}
           </div>
         </div>
+
+        <ExchangeSuggestion currency={currency} amountCents={amountCents} balances={wallet?.balances} />
 
         <div className="space-y-2">
           <Label htmlFor="description" className="font-semibold">Motif (optionnel)</Label>

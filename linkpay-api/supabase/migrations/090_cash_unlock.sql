@@ -1,6 +1,6 @@
--- 088 — Déverrouillage d'urgence d'une journée de caisse clôturée (code secret personnel + historique).
+-- 090 — Déverrouillage d'urgence d'une journée de caisse clôturée (code secret personnel + historique).
 -- Rejouable. Ne modifie aucun solde, aucune écriture d'argent (`ledger_entries`, portefeuilles).
--- Dépend de 087 (cash_day_closings).
+-- Dépend de 089 (cash_day_closings).
 
 -- Code secret de déverrouillage de chaque vendeur / caissier / gérant (haché, jamais en clair).
 CREATE TABLE IF NOT EXISTS cash_unlock_secrets (

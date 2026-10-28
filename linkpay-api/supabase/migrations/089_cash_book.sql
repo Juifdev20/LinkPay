@@ -1,4 +1,4 @@
--- 087 — Caisse de station : dépenses à valider, clôture quotidienne de la caisse (livre de caisse).
+-- 089 — Caisse de station : dépenses à valider, clôture quotidienne de la caisse (livre de caisse).
 -- Rejouable. Ne modifie aucun solde, aucune écriture d'argent (`ledger_entries`, portefeuilles) :
 -- ce sont des enregistrements comptables (comptage de caisse, catégorie et statut d'une dépense).
 
