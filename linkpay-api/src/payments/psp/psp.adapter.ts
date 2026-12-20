@@ -100,15 +100,9 @@ export class PayoutNotSentError extends Error {
  * another payout): the withdrawal stays open, funds reserved, and is sent again by the reconciliation.
  */
 export class PayoutRetryLaterError extends Error {
-  /**
-   * True when the provider's service itself cannot be reached or logged into (wrong address, refused login, network
-   * down): that is ours to fix, so the administrators are told when it lasts. False for "busy with another payout".
-   */
-  readonly serviceUnavailable: boolean;
-  constructor(message: string, options?: { serviceUnavailable?: boolean }) {
+  constructor(message: string) {
     super(message);
     this.name = 'PayoutRetryLaterError';
-    this.serviceUnavailable = !!options?.serviceUnavailable;
   }
 }
 
