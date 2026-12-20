@@ -152,6 +152,35 @@ describe('automatic payouts (FlexPaie PayoutService)', () => {
     expect(called()).toEqual([]);
   });
 
+  it('the payout service cannot be reached (wrong address): after 3 failures in a row the administrators are alerted, once', async () => {
+    const alerts = { alert: jest.fn(async () => undefined) };
+    const adapter = { provider: 'flexpaie', payout: async () => { throw new PayoutRetryLaterError('FlexPaie payout login failed: FlexPaie HTTP 404', { serviceUnavailable: true }); } };
+    const { service, called } = setup(adapter, {}, [], { alerts });
+    await service.dispatch(W);
+    await service.dispatch(W);
+    await new Promise((res) => setImmediate(res));
+    expect(alerts.alert).not.toHaveBeenCalled(); // not yet: could be a blip
+    await service.dispatch(W);
+    await service.dispatch(W);
+    await service.dispatch(W);
+    await new Promise((res) => setImmediate(res));
+    expect(alerts.alert).toHaveBeenCalledTimes(1); // and not every minute
+    expect(alerts.alert).toHaveBeenCalledWith(expect.objectContaining({
+      severity: 'critical', audience: 'admins', body: expect.stringContaining('HTTP 404'),
+    }));
+    expect((alerts.alert.mock.calls as any[][])[0][0].body).toContain('FLEXPAIE_PAYOUT_AUTH_URL');
+    expect(called()).toEqual([]); // the withdrawal is NOT refunded: it stays open, funds reserved
+  });
+
+  it('"busy" is not a service failure: no alert, and it resets the count', async () => {
+    const alerts = { alert: jest.fn(async () => undefined) };
+    const adapter = { provider: 'flexpaie', payout: async () => { throw new PayoutRetryLaterError('busy'); } };
+    const { service } = setup(adapter, {}, [], { alerts });
+    for (let i = 0; i < 6; i++) await service.dispatch(W);
+    await new Promise((res) => setImmediate(res));
+    expect(alerts.alert).not.toHaveBeenCalled();
+  });
+
   it('a refusal caused on our side (FlexPaie balance): refunded AND the administrators alerted', async () => {
     const alerts = { alert: jest.fn(async () => undefined) };
     const adapter = { provider: 'flexpaie', payout: async () => { throw new PayoutNotSentError('Indisponible.', 'Solde FlexPaie insuffisant.'); } };

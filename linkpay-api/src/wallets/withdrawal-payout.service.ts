@@ -15,6 +15,10 @@ const RECONCILE_MIN_AGE_MS = 60_000;
 // If the provider has no trace of a payout we sent to it, that may just be a
 // delay on their side: only after this long do we conclude it never left.
 const NOT_SENT_GRACE_MS = 10 * 60_000;
+// The provider's payout service cannot be reached / logged into: the administrators are told after this many failures in a
+// row (the job runs every minute, so ~3 minutes), then again at most this often while it lasts.
+const SERVICE_DOWN_AFTER_FAILURES = 3;
+const SERVICE_DOWN_REALERT_MS = 3 * 3_600_000;
 
 export type PayoutOutcome =
   | { status: 'SUCCESS'; psp_reference?: string }
@@ -40,6 +44,8 @@ export type PayoutOutcome =
 export class WithdrawalPayoutService {
   private readonly logger = new Logger(WithdrawalPayoutService.name);
   private reconciling = false;
+  /** Per provider: failures in a row to reach its payout service, and when the administrators were last told. */
+  private readonly serviceDown = new Map<string, { failures: number; alertedAt: number }>();
 
   constructor(
     private supabaseService: SupabaseService,
@@ -96,6 +102,8 @@ export class WithdrawalPayoutService {
       if (err instanceof PayoutRetryLaterError) {
         // Certainly not sent, for a passing reason: stays open, funds reserved; reconcile() sends it again.
         this.logger.warn(`Payout for withdrawal ${withdrawal.id} not sent yet, will be retried: ${err.message}`);
+        if (err.serviceUnavailable) this.noteServiceDown(adapter.provider, withdrawal, err.message);
+        else this.serviceDown.delete(adapter.provider); // the provider answered (busy): its service is reachable
         return { withdrawal };
       }
       if (err instanceof PayoutNotSentError) {
@@ -119,6 +127,7 @@ export class WithdrawalPayoutService {
       return { withdrawal };
     }
 
+    this.serviceDown.delete(adapter.provider); // the provider answered: its service is reachable again
     const outcome: PayoutOutcome =
       result.status === 'FAILED'
         ? { status: 'FAILED', reason: result.failure_reason || 'Le virement a été refusé.' }
@@ -129,6 +138,28 @@ export class WithdrawalPayoutService {
       withdrawal: settled ?? withdrawal,
       rejectedReason: outcome.status === 'FAILED' ? outcome.reason : undefined,
     };
+  }
+
+  /**
+   * The provider's payout service cannot be reached or logged into (wrong address in the settings, refused login, network):
+   * a withdrawal waits, funds reserved, and would be refunded after 24 h. Nobody would notice for hours, so after a few
+   * failures in a row the administrators get a critical alert saying what to check; then again every few hours.
+   */
+  private noteServiceDown(provider: string, withdrawal: any, reason: string) {
+    const state = this.serviceDown.get(provider) ?? { failures: 0, alertedAt: 0 };
+    state.failures += 1;
+    this.serviceDown.set(provider, state);
+    if (state.failures < SERVICE_DOWN_AFTER_FAILURES || Date.now() - state.alertedAt < SERVICE_DOWN_REALERT_MS) return;
+    state.alertedAt = Date.now();
+    const label = `${(Number(withdrawal.amount_cents) / 100).toLocaleString('fr-FR')} ${withdrawal.currency}`;
+    void Promise.resolve().then(() => this.alerts?.alert({
+      severity: 'critical',
+      audience: 'admins',
+      title: 'Retraits bloqués : service FlexPaie injoignable',
+      body: `Les retraits automatiques ne partent plus (exemple : ${label}). Cause : ${reason}. À vérifier sur Render : FLEXPAIE_PAYOUT_AUTH_URL (adresse de connexion complète), FLEXPAIE_PAYOUT_URL, FLEXPAIE_PAYOUT_USERNAME et FLEXPAIE_PAYOUT_PASSWORD. L'argent est réservé : il part dès que c'est corrigé, ou il est remboursé au client après 24 h.`,
+      dedupeKey: `payout-service-down:${provider}`,
+      data: { withdrawal_id: withdrawal.id, kind: 'payout_service_down' },
+    })).catch((e) => this.logger.error(`Could not alert the administrators: ${e?.message}`));
   }
 
   /**

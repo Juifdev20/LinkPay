@@ -5,6 +5,19 @@ Journal des décisions non triviales, les plus récentes en haut. À lire avant 
 
 ---
 
+## 20/12/2026 — Retraits : alerte quand le service d'envoi de FlexPaie est injoignable
+
+- **Constat (test réel, retrait de 1 $)** : la connexion au PayoutService répondait « HTTP 404 » (adresse `FLEXPAIE_PAYOUT_AUTH_URL`
+  fausse sur Render). Le retrait restait « en cours », argent réservé, réessayé chaque minute — sans rien dire à personne
+  (seulement un `WARN` dans les journaux) ; remboursement automatique après 24 h.
+- **Alerte** : après **3 échecs de suite** pour joindre / se connecter au service (adresse, identifiants, réseau), les administrateurs
+  reçoivent une alerte **critique** (cloche, notification, e-mail / SMS s'ils sont branchés) qui dit quoi vérifier ; puis au plus une fois
+  toutes les 3 h tant que ça dure. Un « occupé » (0XX1) n'est pas une panne : pas d'alerte. Le compteur repart à zéro dès que FlexPaie répond.
+- **Rien d'autre ne change** : toujours **pas de remboursement** sur un simple échec de connexion (jamais payer deux fois) ;
+  remboursement seulement sur échec confirmé, ou après 24 h sans pouvoir envoyer.
+
+---
+
 ## 20/12/2026 — Règles de commission : créer sans erreur muette, activer / désactiver, écran clair
 
 - **Problème signalé (tests)** : « Nouvelle règle » ne faisait rien et ne disait rien ; on pouvait désactiver une règle mais pas la

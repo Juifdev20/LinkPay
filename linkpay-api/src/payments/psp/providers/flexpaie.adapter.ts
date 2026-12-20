@@ -520,7 +520,7 @@ export class FlexPaieAdapter implements PspAdapter {
       if (err instanceof FlexPaieCallError && err.refusedToken) {
         throw new PayoutNotSentError(UNAVAILABLE, `Connexion au PayoutService FlexPaie refusée : vérifiez FLEXPAIE_PAYOUT_USERNAME / FLEXPAIE_PAYOUT_PASSWORD. (${err.message})`);
       }
-      throw new PayoutRetryLaterError(`FlexPaie payout login failed: ${err?.message}`);
+      throw new PayoutRetryLaterError(`FlexPaie payout login failed: ${err?.message}`, { serviceUnavailable: true });
     }
 
     const sentReference = await this.claimPayout(params.reference, existing, params);
@@ -543,7 +543,7 @@ export class FlexPaieAdapter implements PspAdapter {
       } catch (err: any) {
         if (err instanceof FlexPaieCallError && err.neverReached) {
           await this.markPayout(params.reference, { state: 'NOT_SENT', last_error: err.message.slice(0, 300) });
-          throw new PayoutRetryLaterError(err.message);
+          throw new PayoutRetryLaterError(err.message, { serviceUnavailable: true });
         }
         if (err instanceof FlexPaieCallError && err.refusedToken) {
           if (attempt === 0) {
