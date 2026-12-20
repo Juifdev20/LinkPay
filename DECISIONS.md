@@ -5,6 +5,24 @@ Journal des décisions non triviales, les plus récentes en haut. À lire avant 
 
 ---
 
+## 20/12/2026 — Règles de commission : créer sans erreur muette, activer / désactiver, écran clair
+
+- **Problème signalé (tests)** : « Nouvelle règle » ne faisait rien et ne disait rien ; on pouvait désactiver une règle mais pas la
+  réactiver. Cause : l'écran n'affichait aucune erreur du serveur, et le serveur envoyait à la base des valeurs non vérifiées
+  (virgule « 2,5 », pourcentage tapé 2.5 au lieu de 0.025, minimum au-dessus du maximum).
+- **Serveur** (`commissions.service.ts`) : les valeurs sont vérifiées avec des messages en français (nom, pourcentage entre 0 et
+  50 %, montants positifs, minimum ≤ maximum, règle qui rapporte quelque chose). `PUT /commissions/rules/:id/activate` réactive une règle.
+  **Une seule règle en vigueur par devise** : créer ou réactiver éteint les autres de la même devise (avant, deux règles pouvaient
+  rester « actives » ; la plus récente gagnait déjà, rien ne change pour les calculs). Requête de version corrigée (`target_id IS NULL`).
+- **Écran** : explication « Comment ça marche », une carte par devise avec la règle en vigueur et un exemple chiffré, **alerte
+  rouge quand une devise n'a aucune règle** (alors la commission est de **0** : `calculateCommission` rend 0 sans règle),
+  boutons Activer / Désactiver avec confirmation, formulaire en **%** et en **montants** (plus en centimes), aperçu du calcul,
+  erreurs du serveur affichées.
+- **Rien d'autre ne change** : calcul des frais, partage payeur / commerçant, code OTP (suspendu ou non) et alertes de sécurité.
+- **Pas de migration SQL.**
+
+---
+
 ## 05/11/2026 — Abonnement : activation et désactivation manuelles par le super admin
 
 - **Pourquoi** : tester (facture normalisée, caisse) une entreprise dont l'essai est fini sans acheter un abonnement. Écran
