@@ -1,8 +1,11 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { SupabaseService } from '../supabase/supabase.service';
 import { sumByCurrency } from '../common/utils/currency';
+import { isTestTransaction } from '../common/utils/test-transaction';
 import { toPublicProfile } from '../users/users.service';
 import { toPublicOrganization } from '../organizations/organizations.service';
+
+export { isTestTransaction };
 
 @Injectable()
 export class AdminService {
@@ -21,17 +24,28 @@ export class AdminService {
     const { count: activeMerchants } = await this.supabaseService.getClient()
       .from('merchants').select('*', { count: 'exact', head: true }).eq('status', 'active');
 
-    const { count: totalTransactions } = await this.supabaseService.getClient()
+    const { count: allTransactions } = await this.supabaseService.getClient()
       .from('transactions').select('*', { count: 'exact', head: true });
 
-    const { count: todayTransactions } = await this.supabaseService.getClient()
+    // Simulated ("mock") payments are not real money: counted apart, never in the totals below.
+    const { count: testTransactions } = await this.supabaseService.getClient()
+      .from('transactions').select('id, payment_intents!inner(psp_provider)', { count: 'exact', head: true })
+      .eq('payment_intents.psp_provider', 'mock');
+
+    const { count: allToday } = await this.supabaseService.getClient()
       .from('transactions').select('*', { count: 'exact', head: true }).gte('created_at', today.toISOString());
 
-    const { data: volumeData } = await this.supabaseService.getClient()
-      .from('transactions').select('amount_cents, net_cents, currency').eq('status', 'SUCCESS');
+    const { data: successData } = await this.supabaseService.getClient()
+      .from('transactions').select('amount_cents, net_cents, currency, psp_reference, payment_intents(psp_provider)').eq('status', 'SUCCESS');
+
+    const volumeData = (successData || []).filter((t: any) => !isTestTransaction(t));
+    const testData = (successData || []).filter((t: any) => isTestTransaction(t));
+    const totalTransactions = Math.max(0, (allTransactions || 0) - (testTransactions || 0));
+    const todayTransactions = allToday || 0;
 
     const volume = sumByCurrency(volumeData, 'amount_cents');
     const net = sumByCurrency(volumeData, 'net_cents');
+    const testVolume = sumByCurrency(testData, 'amount_cents');
 
     const { count: pendingSettlements } = await this.supabaseService.getClient()
       .from('settlements').select('*', { count: 'exact', head: true }).eq('status', 'PENDING');
@@ -48,14 +62,48 @@ export class AdminService {
       active_merchants: activeMerchants || 0,
       pending_merchants: pendingMerchants || 0,
       pending_organizations: pendingOrganizations || 0,
-      total_transactions: totalTransactions || 0,
-      today_transactions: todayTransactions || 0,
+      // Real money only (simulated payments are excluded and shown apart so nothing is hidden).
+      total_transactions: totalTransactions,
+      today_transactions: todayTransactions,
+      test_transactions: testTransactions || 0,
+      test_volume: testVolume,
       // Independent per-currency figures — never summed together.
       volume,
       net,
       commission: { CDF: volume.CDF - net.CDF, USD: volume.USD - net.USD },
       pending_settlements: pendingSettlements || 0,
     };
+  }
+
+  /** Every payment received by a merchant, newest first, with what the platform kept (commission) and whether it is a test. */
+  async listTransactions(filters?: { page?: number; limit?: number }) {
+    const page = filters?.page || 1;
+    const limit = filters?.limit || 50;
+    const { data, error, count } = await this.supabaseService.getClient()
+      .from('transactions')
+      .select('id, reference, status, currency, amount_cents, net_cents, psp_reference, created_at, merchant:merchants(name), payment_intents(psp_provider)', { count: 'exact' })
+      .order('created_at', { ascending: false })
+      .range((page - 1) * limit, page * limit - 1);
+    if (error) throw new Error(`Failed to fetch transactions: ${error.message}`);
+
+    const rows = (data || []).map((t: any) => {
+      const intent = Array.isArray(t.payment_intents) ? t.payment_intents[0] : t.payment_intents;
+      const merchant = Array.isArray(t.merchant) ? t.merchant[0] : t.merchant;
+      return {
+        id: t.id,
+        reference: t.reference,
+        status: t.status,
+        currency: t.currency,
+        amount_cents: t.amount_cents,
+        net_cents: t.net_cents,
+        commission_cents: Math.max(0, (t.amount_cents || 0) - (t.net_cents || 0)),
+        merchant_name: merchant?.name ?? null,
+        psp_provider: intent?.psp_provider ?? null,
+        is_test: isTestTransaction(t),
+        created_at: t.created_at,
+      };
+    });
+    return { data: rows, total: count || 0, page, limit };
   }
 
   async listMerchants(filters?: { status?: string; page?: number; limit?: number }) {

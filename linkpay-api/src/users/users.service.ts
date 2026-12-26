@@ -2,6 +2,7 @@ import { Injectable, NotFoundException, BadRequestException, ConflictException }
 import { normalizeDrcPhone, phoneLikePattern, samePhone } from '../auth/phone';
 import { SupabaseService } from '../supabase/supabase.service';
 import { sumByCurrency } from '../common/utils/currency';
+import { TEST_FLAG_COLUMNS, realTransactions } from '../common/utils/test-transaction';
 
 /**
  * Columns of `profiles` that only the API itself may see. A profile is sent
@@ -124,16 +125,18 @@ export class UsersService {
   }
 
   async getClientStats(userId: string) {
-    const { data, count } = await this.supabaseService.getClient()
+    const { data } = await this.supabaseService.getClient()
       .from('transactions')
-      .select('amount_cents, currency', { count: 'exact' })
+      .select(`amount_cents, currency, ${TEST_FLAG_COLUMNS}`)
       .eq('client_id', userId)
       .eq('status', 'SUCCESS');
+    // Real money only: payments made with the removed simulated provider are left out.
+    const real = realTransactions(data);
 
     return {
       // Independent per-currency figures — never summed together.
-      spent: sumByCurrency(data, 'amount_cents'),
-      total_payments: count || 0,
+      spent: sumByCurrency(real, 'amount_cents'),
+      total_payments: real.length,
     };
   }
 

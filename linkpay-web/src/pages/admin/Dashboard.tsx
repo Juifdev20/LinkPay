@@ -17,8 +17,8 @@ export default function AdminDashboard() {
   });
 
   const cards = [
-    { label: 'Volume total', money: stats?.volume, icon: TrendingUp },
-    { label: 'Transactions', value: String(stats?.total_transactions || 0), icon: Receipt },
+    { label: 'Volume réel', money: stats?.volume, icon: TrendingUp },
+    { label: 'Transactions (argent réel)', value: String(stats?.total_transactions || 0), icon: Receipt },
     { label: 'Commercants', value: String(stats?.total_merchants || 0), icon: Store },
     { label: 'Utilisateurs', value: String(stats?.total_users || 0), icon: Users },
   ];

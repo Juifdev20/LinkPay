@@ -156,8 +156,9 @@ describe('automatic payouts (FlexPaie PayoutService)', () => {
     const adapter = { payout: async () => { throw new PayoutRetryLaterError('login 404', true); } };
 
     const fresh = setup(adapter);
-    const early = await fresh.service.dispatch({ ...W, created_at: old(5) });
-    expect(early).toEqual({ withdrawal: { ...W, created_at: old(5) } });
+    const young = { ...W, created_at: old(5) };
+    const early = await fresh.service.dispatch(young);
+    expect(early).toEqual({ withdrawal: young });
     expect(fresh.called()).toEqual([]);
 
     const stale = setup(adapter, { fail_withdrawal: { ...W, status: 'REVERSED' } });

@@ -5,6 +5,7 @@ import { ConfigService } from '@nestjs/config';
 import { SupabaseService } from '../supabase/supabase.service';
 import { AuthService } from '../auth/auth.service';
 import { sumByCurrency } from '../common/utils/currency';
+import { TEST_FLAG_COLUMNS, realTransactions } from '../common/utils/test-transaction';
 import * as QRCode from 'qrcode';
 
 @Injectable()
@@ -364,45 +365,64 @@ export class MerchantsService {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const { count: totalTransactions } = await this.supabaseService.getClient()
+    const db = () => this.supabaseService.getClient();
+    // Simulated ("mock") payments moved no real money: counted out of every figure below.
+    const testCount = async (apply?: (q: any) => any): Promise<number> => {
+      let q: any = db().from('transactions')
+        .select('id, payment_intents!inner(psp_provider)', { count: 'exact', head: true })
+        .in('merchant_id', merchantIds)
+        .eq('payment_intents.psp_provider', 'mock');
+      if (apply) q = apply(q);
+      const { count } = await q;
+      return count || 0;
+    };
+
+    const { count: allTransactions } = await db()
       .from('transactions')
       .select('*', { count: 'exact', head: true })
       .in('merchant_id', merchantIds);
+    const totalTransactions = Math.max(0, (allTransactions || 0) - (await testCount()));
 
-    const { count: todayTransactions } = await this.supabaseService.getClient()
+    const { count: allToday } = await db()
       .from('transactions')
       .select('*', { count: 'exact', head: true })
       .in('merchant_id', merchantIds)
       .gte('created_at', today.toISOString());
+    const todayTransactions = Math.max(0, (allToday || 0) - (await testCount((q) => q.gte('created_at', today.toISOString()))));
 
-    const { data: volumeData } = await this.supabaseService.getClient()
+    const { data: successRows } = await db()
       .from('transactions')
-      .select('amount_cents, net_cents, currency')
+      .select(`amount_cents, net_cents, currency, ${TEST_FLAG_COLUMNS}`)
       .in('merchant_id', merchantIds)
       .eq('status', 'SUCCESS');
+    const volumeData = realTransactions(successRows);
 
-    const { data: todayVolumeData } = await this.supabaseService.getClient()
+    const { data: todaySuccessRows } = await db()
       .from('transactions')
-      .select('amount_cents, currency')
+      .select(`amount_cents, currency, ${TEST_FLAG_COLUMNS}`)
       .in('merchant_id', merchantIds)
       .eq('status', 'SUCCESS')
       .gte('created_at', today.toISOString());
+    const todayVolumeData = realTransactions(todaySuccessRows);
 
-    const { data: pendingData, count: pendingCount } = await this.supabaseService.getClient()
+    const { data: pendingRows } = await db()
       .from('transactions')
-      .select('amount_cents, currency', { count: 'exact' })
+      .select(`amount_cents, currency, ${TEST_FLAG_COLUMNS}`)
       .in('merchant_id', merchantIds)
       .in('status', ['PENDING', 'PROCESSING']);
+    const pendingData = realTransactions(pendingRows);
+    const pendingCount = pendingData.length;
 
-    const { count: failedCount } = await this.supabaseService.getClient()
+    const { count: allFailed } = await db()
       .from('transactions')
       .select('*', { count: 'exact', head: true })
       .in('merchant_id', merchantIds)
       .eq('status', 'FAILED');
+    const failedCount = Math.max(0, (allFailed || 0) - (await testCount((q) => q.eq('status', 'FAILED'))));
 
     return {
-      total_transactions: totalTransactions || 0,
-      today_transactions: todayTransactions || 0,
+      total_transactions: totalTransactions,
+      today_transactions: todayTransactions,
       today_volume: sumByCurrency(todayVolumeData, 'amount_cents'),
       // Independent per-currency figures — never summed together (a CDF
       // volume and a USD volume added as raw cents is a meaningless number).
