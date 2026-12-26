@@ -152,6 +152,27 @@ describe('automatic payouts (FlexPaie PayoutService)', () => {
     expect(called()).toEqual([]);
   });
 
+  it('payout service unreachable (login keeps failing): kept open at first, refunded once it has waited over 30 minutes', async () => {
+    const adapter = { payout: async () => { throw new PayoutRetryLaterError('login 404', true); } };
+
+    const fresh = setup(adapter);
+    const early = await fresh.service.dispatch({ ...W, created_at: old(5) });
+    expect(early).toEqual({ withdrawal: { ...W, created_at: old(5) } });
+    expect(fresh.called()).toEqual([]);
+
+    const stale = setup(adapter, { fail_withdrawal: { ...W, status: 'REVERSED' } });
+    const late = await stale.service.dispatch({ ...W, created_at: old(31) });
+    expect(stale.called()).toEqual(['fail_withdrawal']);
+    expect(late.rejectedReason).toMatch(/momentanément indisponible/);
+  });
+
+  it('"busy" (not a service failure) is never refunded by age: it keeps its own 24 h rule', async () => {
+    const adapter = { payout: async () => { throw new PayoutRetryLaterError('busy'); } };
+    const { service, called } = setup(adapter);
+    await service.dispatch({ ...W, created_at: old(120) });
+    expect(called()).toEqual([]);
+  });
+
   it('a refusal caused on our side (FlexPaie balance): refunded AND the administrators alerted', async () => {
     const alerts = { alert: jest.fn(async () => undefined) };
     const adapter = { provider: 'flexpaie', payout: async () => { throw new PayoutNotSentError('Indisponible.', 'Solde FlexPaie insuffisant.'); } };
