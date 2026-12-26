@@ -89,6 +89,18 @@ export class AdminController {
     return this.adminService.getDashboardStats();
   }
 
+  @Get('wallet-movements')
+  @ApiOperation({ summary: 'List wallet top-ups, transfers and withdrawals with the fees kept, and a test flag' })
+  async listWalletMovements(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.adminService.listWalletMovements({
+      page: toPage(page),
+      limit: toLimit(limit),
+    });
+  }
+
   @Get('transactions')
   @ApiOperation({ summary: 'List every payment received by merchants, with commission and a test flag' })
   async listTransactions(
