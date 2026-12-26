@@ -89,6 +89,18 @@ export class AdminController {
     return this.adminService.getDashboardStats();
   }
 
+  @Get('transactions')
+  @ApiOperation({ summary: 'List every payment received by merchants, with commission and a test flag' })
+  async listTransactions(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.adminService.listTransactions({
+      page: toPage(page),
+      limit: toLimit(limit),
+    });
+  }
+
   @Get('merchants')
   @ApiOperation({ summary: 'List all merchants' })
   async listMerchants(
