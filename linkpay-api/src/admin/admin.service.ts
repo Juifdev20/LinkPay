@@ -1,19 +1,11 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { SupabaseService } from '../supabase/supabase.service';
 import { sumByCurrency } from '../common/utils/currency';
+import { isTestTransaction } from '../common/utils/test-transaction';
 import { toPublicProfile } from '../users/users.service';
 import { toPublicOrganization } from '../organizations/organizations.service';
 
-/**
- * A payment made with the old simulated provider ("mock", removed on 21/10/2026): no real money moved. It must never
- * count in the platform's volume or commissions. `payment_intents` is the embedded row of the transaction (an object,
- * or a one-item array depending on how PostgREST reads the link).
- */
-export function isTestTransaction(row: { psp_reference?: string | null; payment_intents?: any } | null | undefined): boolean {
-  if (!row) return false;
-  const intent = Array.isArray(row.payment_intents) ? row.payment_intents[0] : row.payment_intents;
-  return intent?.psp_provider === 'mock' || String(row.psp_reference ?? '').toLowerCase().startsWith('mock');
-}
+export { isTestTransaction };
 
 @Injectable()
 export class AdminService {
