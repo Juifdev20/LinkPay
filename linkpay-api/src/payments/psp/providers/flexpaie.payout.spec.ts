@@ -213,6 +213,18 @@ describe('what FlexPaie answers (0XX1 … 0XX5)', () => {
   });
 });
 
+describe('login impossible (address gone, host down)', () => {
+  it('HTTP 404 on the login: nothing sent, retried later, and flagged as a service failure so it is refunded after a while', async () => {
+    const { adapter, rows } = setup();
+    fetchMock.mockResolvedValueOnce(reply({}, 404));
+    const e = await adapter.payout(PARAMS).catch((x) => x);
+    expect(e).toBeInstanceOf(PayoutRetryLaterError);
+    expect(e.serviceDown).toBe(true);
+    expect(rows.has(REF)).toBe(false);
+    expect(calls().filter((c) => c.url === CFG.FLEXPAIE_PAYOUT_URL)).toHaveLength(0);
+  });
+});
+
 describe('when the answer is lost', () => {
   const timeout = () => Object.assign(new Error('The operation was aborted'), { name: 'AbortError' });
 

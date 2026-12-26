@@ -15,6 +15,9 @@ const RECONCILE_MIN_AGE_MS = 60_000;
 // If the provider has no trace of a payout we sent to it, that may just be a
 // delay on their side: only after this long do we conclude it never left.
 const NOT_SENT_GRACE_MS = 10 * 60_000;
+// If the provider's service cannot even be logged in to (address gone, host down, migration…), nothing was sent and
+// each minute's retry fails the same way: after this long the customer gets the money back instead of waiting for ever.
+const SERVICE_DOWN_REFUND_AFTER_MS = 30 * 60_000;
 
 export type PayoutOutcome =
   | { status: 'SUCCESS'; psp_reference?: string }
@@ -94,6 +97,14 @@ export class WithdrawalPayoutService {
       });
     } catch (err: any) {
       if (err instanceof PayoutRetryLaterError) {
+        const openForMs = Date.now() - new Date(withdrawal.created_at).getTime();
+        if (err.serviceDown && Number.isFinite(openForMs) && openForMs > SERVICE_DOWN_REFUND_AFTER_MS) {
+          // The login to the provider keeps failing, so this payout never left: give the money back.
+          this.logger.warn(`Withdrawal ${withdrawal.id}: payout service unreachable for over 30 min, refunding. ${err.message}`);
+          const reason = "Le service de retrait Mobile Money est momentanément indisponible. Votre argent a été remboursé dans votre portefeuille : vous pourrez refaire votre retrait plus tard.";
+          const reversed = await this.apply(withdrawal.id, { status: 'FAILED', reason });
+          return { withdrawal: reversed ?? withdrawal, rejectedReason: reason };
+        }
         // Certainly not sent, for a passing reason: stays open, funds reserved; reconcile() sends it again.
         this.logger.warn(`Payout for withdrawal ${withdrawal.id} not sent yet, will be retried: ${err.message}`);
         return { withdrawal };

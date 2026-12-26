@@ -100,7 +100,12 @@ export class PayoutNotSentError extends Error {
  * another payout): the withdrawal stays open, funds reserved, and is sent again by the reconciliation.
  */
 export class PayoutRetryLaterError extends Error {
-  constructor(message: string) {
+  /**
+   * True when the provider's service itself cannot be reached or logged in to (an address that answers 404, a host
+   * that is down, a migration…). Nothing was sent, so a withdrawal that keeps hitting this is refunded after a while
+   * instead of waiting for ever; a "busy" provider (false) is not concerned.
+   */
+  constructor(message: string, public readonly serviceDown = false) {
     super(message);
     this.name = 'PayoutRetryLaterError';
   }
