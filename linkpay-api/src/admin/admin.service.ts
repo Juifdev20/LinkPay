@@ -106,6 +106,99 @@ export class AdminService {
     return { data: rows, total: count || 0, page, limit };
   }
 
+  /** Wallet id -> { number, owner name, is_test }. Names and numbers only (no phone); `is_test` falls back to false if migration 069 is absent. */
+  private async walletInfo(ids: string[]) {
+    const out = new Map<string, { number: string | null; name: string | null; is_test: boolean }>();
+    const unique = [...new Set(ids.filter(Boolean))];
+    const db = this.supabaseService.getClient();
+    for (let i = 0; i < unique.length; i += 200) {
+      const chunk = unique.slice(i, i + 200);
+      let res: any = await db.from('wallets').select('id, wallet_number, user_id, is_test').in('id', chunk);
+      if (res.error) res = await db.from('wallets').select('id, wallet_number, user_id').in('id', chunk);
+      if (res.error) throw new Error(`Failed to fetch wallets: ${res.error.message}`);
+      const wallets: any[] = res.data || [];
+      const userIds = [...new Set(wallets.map((w) => w.user_id).filter(Boolean))];
+      const names = new Map<string, string | null>();
+      if (userIds.length) {
+        const { data: profiles } = await db.from('profiles').select('id, full_name').in('id', userIds);
+        for (const pr of profiles || []) names.set((pr as any).id, (pr as any).full_name ?? null);
+      }
+      for (const w of wallets) out.set(w.id, { number: w.wallet_number ?? null, name: names.get(w.user_id) ?? null, is_test: !!w.is_test });
+    }
+    return out;
+  }
+
+  /**
+   * Everything that moves through the wallets (top-ups, transfers, withdrawals), newest first, with the fee ScanLinkPay kept on
+   * transfers and withdrawals. `fees` sums those fees on SUCCESS operations of real wallets only (a fee on a refused or refunded
+   * withdrawal is given back, so it is not income).
+   */
+  async listWalletMovements(filters?: { page?: number; limit?: number }) {
+    const page = filters?.page || 1;
+    const limit = filters?.limit || 50;
+    const n = page * limit;
+    const db = this.supabaseService.getClient();
+
+    const [topups, transfers, withdrawals, feeTransfers, feeWithdrawals] = await Promise.all([
+      db.from('wallet_topups').select('id, wallet_id, amount_cents, currency, status, psp_provider, created_at', { count: 'exact' }).order('created_at', { ascending: false }).range(0, n - 1),
+      db.from('transfers').select('id, sender_wallet_id, recipient_wallet_id, amount_cents, fee_cents, currency, status, description, created_at', { count: 'exact' }).order('created_at', { ascending: false }).range(0, n - 1),
+      db.from('withdrawals').select('id, wallet_id, amount_cents, fee_cents, currency, status, channel, psp_provider, created_at', { count: 'exact' }).order('created_at', { ascending: false }).range(0, n - 1),
+      db.from('transfers').select('sender_wallet_id, recipient_wallet_id, fee_cents, currency').eq('status', 'SUCCESS').gt('fee_cents', 0),
+      db.from('withdrawals').select('wallet_id, fee_cents, currency, psp_provider').eq('status', 'SUCCESS').gt('fee_cents', 0),
+    ]);
+    for (const r of [topups, transfers, withdrawals, feeTransfers, feeWithdrawals]) {
+      if (r.error) throw new Error(`Failed to fetch wallet movements: ${r.error.message}`);
+    }
+
+    const wallets = await this.walletInfo([
+      ...(topups.data || []).map((r: any) => r.wallet_id),
+      ...(transfers.data || []).flatMap((r: any) => [r.sender_wallet_id, r.recipient_wallet_id]),
+      ...(withdrawals.data || []).map((r: any) => r.wallet_id),
+      ...(feeTransfers.data || []).flatMap((r: any) => [r.sender_wallet_id, r.recipient_wallet_id]),
+      ...(feeWithdrawals.data || []).map((r: any) => r.wallet_id),
+    ]);
+    const isTestWallet = (id: string) => !!wallets.get(id)?.is_test;
+    const who = (id: string) => ({ name: wallets.get(id)?.name ?? null, number: wallets.get(id)?.number ?? null });
+
+    const rows = [
+      ...(topups.data || []).map((r: any) => ({
+        id: r.id, kind: 'TOPUP', status: r.status, currency: r.currency, amount_cents: r.amount_cents, fee_cents: 0,
+        from: null, to: who(r.wallet_id), via: r.psp_provider ?? null, created_at: r.created_at,
+        is_test: r.psp_provider === 'mock' || isTestWallet(r.wallet_id),
+      })),
+      ...(transfers.data || []).map((r: any) => ({
+        id: r.id, kind: 'TRANSFER', status: r.status, currency: r.currency, amount_cents: r.amount_cents, fee_cents: r.fee_cents || 0,
+        from: who(r.sender_wallet_id), to: who(r.recipient_wallet_id), via: null, created_at: r.created_at,
+        is_test: isTestWallet(r.sender_wallet_id) || isTestWallet(r.recipient_wallet_id),
+      })),
+      ...(withdrawals.data || []).map((r: any) => ({
+        id: r.id, kind: 'WITHDRAWAL', status: r.status, currency: r.currency, amount_cents: r.amount_cents, fee_cents: r.fee_cents || 0,
+        from: who(r.wallet_id), to: null, via: r.channel ?? null, created_at: r.created_at,
+        is_test: r.psp_provider === 'mock' || isTestWallet(r.wallet_id),
+      })),
+    ]
+      .sort((a, b) => (a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : 0))
+      .slice((page - 1) * limit, page * limit);
+
+    const transferFees = (feeTransfers.data || []).filter((r: any) => !isTestWallet(r.sender_wallet_id) && !isTestWallet(r.recipient_wallet_id));
+    const withdrawalFees = (feeWithdrawals.data || []).filter((r: any) => r.psp_provider !== 'mock' && !isTestWallet(r.wallet_id));
+    const sum = (list: any[]) => sumByCurrency(list, 'fee_cents');
+    const feesTransfers = sum(transferFees);
+    const feesWithdrawals = sum(withdrawalFees);
+
+    return {
+      data: rows,
+      total: (topups.count || 0) + (transfers.count || 0) + (withdrawals.count || 0),
+      page,
+      limit,
+      fees: {
+        transfers: feesTransfers,
+        withdrawals: feesWithdrawals,
+        total: { CDF: feesTransfers.CDF + feesWithdrawals.CDF, USD: feesTransfers.USD + feesWithdrawals.USD },
+      },
+    };
+  }
+
   async listMerchants(filters?: { status?: string; page?: number; limit?: number }) {
     let query = this.supabaseService.getClient()
       .from('merchants').select('*', { count: 'exact' }).order('created_at', { ascending: false });

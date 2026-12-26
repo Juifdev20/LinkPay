@@ -10,6 +10,8 @@ function fakeClient(answer: (c: Ctx) => { data?: any; count?: number; error?: an
         select(sel: string, opts?: any) { ctx.select = sel; ctx.head = !!opts?.head; return b; },
         eq(k: string, v: any) { ctx.filters[k] = v; return b; },
         gte(k: string, v: any) { ctx.filters[k] = v; return b; },
+        gt(k: string, v: any) { ctx.filters[k] = v; return b; },
+        in() { return b; },
         order() { return b; },
         range() { return b; },
         not() { return b; },
@@ -77,5 +79,52 @@ describe('AdminService.listTransactions', () => {
   it('turns a database error into an error, not an empty list', async () => {
     const client = fakeClient(() => ({ error: { message: 'boom' } }));
     await expect(new AdminService({ getClient: () => client } as any).listTransactions()).rejects.toThrow(/boom/);
+  });
+});
+
+describe('AdminService.listWalletMovements', () => {
+  const wallets = [
+    { id: 'w-real', wallet_number: 'LP-00000001', user_id: 'u1', is_test: false },
+    { id: 'w-real2', wallet_number: 'LP-00000002', user_id: 'u2', is_test: false },
+    { id: 'w-test', wallet_number: 'LP-00000003', user_id: 'u3', is_test: true },
+  ];
+  const profiles = [{ id: 'u1', full_name: 'Alice' }, { id: 'u2', full_name: 'Bob' }, { id: 'u3', full_name: 'Test' }];
+  function client() {
+    return fakeClient((c) => {
+      if (c.table === 'wallets') return { data: wallets };
+      if (c.table === 'profiles') return { data: profiles };
+      if (c.table === 'wallet_topups') return { count: 1, data: [{ id: 't1', wallet_id: 'w-real', amount_cents: 1000, currency: 'USD', status: 'SUCCESS', psp_provider: 'flexpaie', created_at: '2026-12-20T10:00:00Z' }] };
+      if (c.table === 'transfers' && 'status' in c.filters) return { data: [
+        { sender_wallet_id: 'w-real', recipient_wallet_id: 'w-real2', fee_cents: 50, currency: 'USD' },
+        { sender_wallet_id: 'w-test', recipient_wallet_id: 'w-real2', fee_cents: 700, currency: 'USD' },
+      ] };
+      if (c.table === 'transfers') return { count: 2, data: [
+        { id: 'x1', sender_wallet_id: 'w-real', recipient_wallet_id: 'w-real2', amount_cents: 2000, fee_cents: 50, currency: 'USD', status: 'SUCCESS', created_at: '2026-12-20T12:00:00Z' },
+        { id: 'x2', sender_wallet_id: 'w-test', recipient_wallet_id: 'w-real2', amount_cents: 9000, fee_cents: 700, currency: 'USD', status: 'SUCCESS', created_at: '2026-12-19T12:00:00Z' },
+      ] };
+      if (c.table === 'withdrawals' && 'status' in c.filters) return { data: [{ wallet_id: 'w-real', fee_cents: 30, currency: 'CDF', psp_provider: 'flexpaie' }] };
+      if (c.table === 'withdrawals') return { count: 1, data: [{ id: 'd1', wallet_id: 'w-real', amount_cents: 100, fee_cents: 30, currency: 'CDF', status: 'FAILED', channel: 'mobile_money', psp_provider: 'flexpaie', created_at: '2026-12-21T09:00:00Z' }] };
+      return { data: [] };
+    });
+  }
+
+  it('merges top-ups, transfers and withdrawals newest first, with owners and a test flag', async () => {
+    const out = await new AdminService({ getClient: () => client() } as any).listWalletMovements({ page: 1, limit: 50 });
+    expect(out.total).toBe(4);
+    expect(out.data.map((r: any) => r.id)).toEqual(['d1', 'x1', 't1', 'x2']);
+    expect(out.data[1]).toMatchObject({ kind: 'TRANSFER', fee_cents: 50, is_test: false, from: { name: 'Alice', number: 'LP-00000001' }, to: { name: 'Bob' } });
+    expect(out.data[3].is_test).toBe(true);
+  });
+
+  it('counts the fees of successful operations between real wallets only', async () => {
+    const out = await new AdminService({ getClient: () => client() } as any).listWalletMovements();
+    expect(out.fees.transfers).toEqual({ CDF: 0, USD: 50 });
+    expect(out.fees.withdrawals).toEqual({ CDF: 30, USD: 0 });
+    expect(out.fees.total).toEqual({ CDF: 30, USD: 50 });
+  });
+
+  it('turns a database error into an error', async () => {
+    const bad = fakeClient(() => ({ error: { message: 'boom' } }));
+    await expect(new AdminService({ getClient: () => bad } as any).listWalletMovements()).rejects.toThrow(/boom/);
   });
 });

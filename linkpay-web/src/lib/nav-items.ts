@@ -120,6 +120,7 @@ export const navItems: NavItem[] = [
   { to: '/dashboard/admin/merchants', label: 'Commerçants', icon: Users, roles: ['admin', 'super_admin'], section: 'admin' },
   { to: '/dashboard/admin/cards', label: 'Cartes', icon: CreditCard, roles: ['admin', 'super_admin'], section: 'admin' },
   { to: '/dashboard/admin/transactions', label: 'Transactions', icon: Receipt, roles: ['admin', 'super_admin'], section: 'admin' },
+  { to: '/dashboard/admin/wallet-movements', label: 'Mouvements des portefeuilles', icon: ArrowLeftRight, roles: ['admin', 'super_admin'], section: 'admin' },
   { to: '/dashboard/admin/settlements', label: 'Règlements', icon: Wallet, roles: ['admin', 'super_admin'], section: 'admin' },
   // What ScanLinkPay may take out of its FlexPaie account without touching the users' money (migration 079).
   { to: '/dashboard/admin/treasury', label: 'Trésorerie', icon: Landmark, roles: ['super_admin'], section: 'admin' },
@@ -191,6 +192,7 @@ const ADMIN_HUBS: { label: string; icon: LucideIcon; section: NavSection; pages:
       { to: '/dashboard/admin/treasury', tab: 'Trésorerie' },
       { to: '/dashboard/admin/withdrawals', tab: 'Retraits à traiter' },
       { to: '/dashboard/admin/transactions', tab: 'Transactions' },
+      { to: '/dashboard/admin/wallet-movements', tab: 'Portefeuilles' },
       { to: '/dashboard/admin/settlements', tab: 'Règlements' },
       { to: '/dashboard/admin/banks', tab: 'Banques de retrait' },
       { to: '/dashboard/admin/exchange', tab: "Bureau d'échange" },
