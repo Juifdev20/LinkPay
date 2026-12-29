@@ -12,7 +12,7 @@ verrouillée après clôture (déverrouillage d'urgence par code secret personne
 journée précédente avant d'opérer, dépenses du vendeur à valider par le gérant/patron (sortie de caisse seulement à la validation),
 livre de caisse mensuel, rapports jour/semaine/mois/année, classeurs d'archives par année (PDF professionnels signés).
 Détail et raisons : `DECISIONS.md`, section « Caisse de station » (26/10). Écran : `/dashboard/organization/cash`.
-- **Migrations 089 puis 090 (anciennement 087/088 : numéros pris par le collègue ; contenu identique) à exécuter en production** (déjà passées sur la base de développement) ; `supabase/base_test.sql` régénéré.
+- **Migrations 095 (caisse), 096 (déverrouillage) et 097 (dépense hors ligne) à exécuter** (anciennement 089/090/091, numéros pris par le collègue ; contenu identique, rejouables, déjà passées sur la base de développement) ; `supabase/base_test.sql` régénéré.
 - **Secteurs** : électronique testé sur téléphone (station Kasindi) ; supermarché/alimentation couvert par les tests jest et la
   lecture du code (caisse, tickets, sessions) mais **pas encore testé sur un compte réel** — à faire avant la fusion.
 - Le patron a un bouton « Caisse » et un bandeau « à clôturer » sur son accueil ; gérant et vendeur/caissier ont les leurs.

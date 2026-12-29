@@ -2,6 +2,7 @@ import { Injectable, NotFoundException, BadRequestException, ConflictException }
 import { normalizeDrcPhone, phoneLikePattern, samePhone } from '../auth/phone';
 import { SupabaseService } from '../supabase/supabase.service';
 import { sumByCurrency } from '../common/utils/currency';
+import { TEST_FLAG_COLUMNS, realTransactions } from '../common/utils/test-transaction';
 
 /**
  * Columns of `profiles` that only the API itself may see. A profile is sent
@@ -61,8 +62,19 @@ export class UsersService {
       station = ((staffRow as any)?.merchant as { id: string; name: string } | null) || null;
     }
 
+    // The face shown in the app: a personal photo (clients, merchants) or, for everyone who works in a company
+    // (owner and staff), the company logo, which only its managers change.
+    const companyId = actingAsOrgId || organizationId || null;
+    let face: { avatar_url: string | null; avatar_kind: 'photo' | 'logo' } = { avatar_url: data.avatar_url ?? null, avatar_kind: 'photo' };
+    if (companyId || role === 'enterprise') {
+      const query = this.supabaseService.getClient().from('organizations').select('logo_url');
+      const { data: org } = await (companyId ? query.eq('id', companyId) : query.eq('owner_id', userId).limit(1)).maybeSingle();
+      face = { avatar_url: (org as any)?.logo_url ?? null, avatar_kind: 'logo' };
+    }
+
     return {
       ...toPublicProfile(data),
+      ...face,
       // Whether the access code was chosen (the hash itself never leaves the server).
       has_app_code: !!data.app_code_hash,
       role,
@@ -75,7 +87,9 @@ export class UsersService {
   }
 
   async updateProfile(userId: string, updates: Record<string, any>) {
-    const allowedFields = ['phone', 'full_name', 'avatar_url'];
+    // The profile photo is NOT here: it only comes from PUT /users/me/avatar (a picture the API shrank and stored itself),
+    // never from a link the caller typed.
+    const allowedFields = ['phone', 'full_name'];
     const filtered: Record<string, any> = {};
 
     for (const key of allowedFields) {
@@ -111,16 +125,18 @@ export class UsersService {
   }
 
   async getClientStats(userId: string) {
-    const { data, count } = await this.supabaseService.getClient()
+    const { data } = await this.supabaseService.getClient()
       .from('transactions')
-      .select('amount_cents, currency', { count: 'exact' })
+      .select(`amount_cents, currency, ${TEST_FLAG_COLUMNS}`)
       .eq('client_id', userId)
       .eq('status', 'SUCCESS');
+    // Real money only: payments made with the removed simulated provider are left out.
+    const real = realTransactions(data);
 
     return {
       // Independent per-currency figures — never summed together.
-      spent: sumByCurrency(data, 'amount_cents'),
-      total_payments: count || 0,
+      spent: sumByCurrency(real, 'amount_cents'),
+      total_payments: real.length,
     };
   }
 

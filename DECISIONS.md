@@ -4,13 +4,13 @@ Journal des décisions non triviales, les plus récentes en haut. À lire avant 
 à la base. Toute nouvelle décision importante ajoute une section ici. L'état du travail et ce qui reste : `docs/REPRISE.md`.
 
 
-## 28/10/2026 — Caisse offline-first (migration 091)
+## 28/10/2026 — Caisse offline-first (migration 097)
 
 Règle du patron : **toute fonctionnalité est offline-first** (rappelée dans `AGENTS.md`). Pour la Caisse :
 - **Lecture** : les écrans (jour, mois, rapports, classeurs, dépenses) viennent du cache persistant ; bandeau « Hors ligne : chiffres
   enregistrés sur ce téléphone (mis à jour à HH:MM) ».
 - **Dépense hors ligne** : file `cash.expense` (`client_ref` = id d'appareil) ; affichée « à envoyer » ; le serveur l'enregistre **une
-  seule fois** (index unique `(merchant_id, client_ref)`, **migration 091**) et la date à l'envoi. Refusée (journée close, journée
+  seule fois** (index unique `(merchant_id, client_ref)`, **migration 097**) et la date à l'envoi. Refusée (journée close, journée
   précédente ouverte) → mise de côté dans Synchronisation avec la raison.
 - **Clôture** : exige le réseau **et** une file vide (sinon l'écart serait faux). **Déverrouillage d'urgence** : réseau requis (le code
   est vérifié côté serveur, avec blocage après 5 essais). **Ventes hors ligne** (`pos.offline-sale`, `sales.offline`) : toujours
@@ -19,7 +19,7 @@ Règle du patron : **toute fonctionnalité est offline-first** (rappelée dans `
 
 ---
 
-## 26/10/2026 — Caisse de station : clôture quotidienne, livre de caisse, rapports (migration 089)
+## 26/10/2026 — Caisse de station : clôture quotidienne, livre de caisse, rapports (migration 095)
 
 Demande du propriétaire : le vendeur et le caissier étant un seul rôle, chaque station a sa **caisse** tenue par son
 vendeur/caissier, avec clôture chaque jour, rapports (jour, semaine, mois, année) et **livre de caisse mensuel**
@@ -42,7 +42,7 @@ vendeur/caissier, avec clôture chaque jour, rapports (jour, semaine, mois, ann�
 - **Dépenses de station** (`organization_expenses` + `category`, `status`) : saisies par le vendeur/caissier (catégorie et motif
   obligatoires) → `pending`, **PAS une sortie** tant que le gérant/patron ne les a pas validées (ou rejetées, motif). À la validation elles deviennent une sortie datée de la validation (`approved_at`), déduite de la caisse, et le vendeur reçoit une notification claire ; le
   patron/gérant saisit directement en `approved`. Refusées si la journée du jour est clôturée.
-- **Journée clôturée = boutique fermée** (migration 090) : plus de nouvelle vente (Ventes : création et paiement espèces ; caisse :
+- **Journée clôturée = boutique fermée** (migration 096) : plus de nouvelle vente (Ventes : création et paiement espèces ; caisse :
   ouverture de session et mouvements) tant que la journée du jour est clôturée dans la devise concernée (`CashDayLockService`,
   erreur 403 `CASH_DAY_CLOSED`). Les ventes hors ligne déjà faites avant sont toujours acceptées (elles portent leur date).
 - **Classeurs d'archives** (onglet « Classeurs » de la Caisse) : un classeur à levier **par année** (couleurs de l'image du patron :
@@ -68,6 +68,193 @@ vendeur/caissier, avec clôture chaque jour, rapports (jour, semaine, mois, ann�
   PDF (livre mensuel, rapport, reçu de clôture) et CSV via le partage Android. Bandeau « Caisse du jour à clôturer » sur les accueils.
 - **Migrations 089 puis 090 (numérotées 087/088 avant la fusion avec les migrations du collègue : même contenu, déjà exécutées sous ce nom) à exécuter** (LinkPay Test d'abord, puis production), puis `node supabase/construire-base-test.js` et commit de
   `supabase/base_test.sql`.
+## 20/12/2026 — Règles de commission : créer sans erreur muette, activer / désactiver, écran clair
+
+- **Problème signalé (tests)** : « Nouvelle règle » ne faisait rien et ne disait rien ; on pouvait désactiver une règle mais pas la
+  réactiver. Cause : l'écran n'affichait aucune erreur du serveur, et le serveur envoyait à la base des valeurs non vérifiées
+  (virgule « 2,5 », pourcentage tapé 2.5 au lieu de 0.025, minimum au-dessus du maximum).
+- **Serveur** (`commissions.service.ts`) : les valeurs sont vérifiées avec des messages en français (nom, pourcentage entre 0 et
+  50 %, montants positifs, minimum ≤ maximum, règle qui rapporte quelque chose). `PUT /commissions/rules/:id/activate` réactive une règle.
+  **Une seule règle en vigueur par devise** : créer ou réactiver éteint les autres de la même devise (avant, deux règles pouvaient
+  rester « actives » ; la plus récente gagnait déjà, rien ne change pour les calculs). Requête de version corrigée (`target_id IS NULL`).
+- **Écran** : explication « Comment ça marche », une carte par devise avec la règle en vigueur et un exemple chiffré, **alerte
+  rouge quand une devise n'a aucune règle** (alors la commission est de **0** : `calculateCommission` rend 0 sans règle),
+  boutons Activer / Désactiver avec confirmation, formulaire en **%** et en **montants** (plus en centimes), aperçu du calcul,
+  erreurs du serveur affichées.
+- **Rien d'autre ne change** : calcul des frais, partage payeur / commerçant, code OTP (suspendu ou non) et alertes de sécurité.
+- **Pas de migration SQL.**
+
+---
+
+## 05/11/2026 — Abonnement : activation et désactivation manuelles par le super admin
+
+- **Pourquoi** : tester (facture normalisée, caisse) une entreprise dont l'essai est fini sans acheter un abonnement. Écran
+  « Abonnements » du super admin → carte « Activer une entreprise à la main » : recherche par nom, **Activer** (N jours ou N mois,
+  sans paiement), **Désactiver**.
+- **Règles** : les jours **s'ajoutent à la fin en cours**, ou repartent de maintenant si l'abonnement est fini (accès immédiat, comme un
+  achat). Désactiver met la fin d'abonnement à **maintenant** : l'entreprise peut ensuite s'abonner normalement. Désactiver un
+  abonnement que l'entreprise a **payé** demande une confirmation explicite (elle perd ce qu'elle a payé).
+- **Traçabilité** : migration 092 (`subscription_grants`, fonctions atomiques `grant_subscription` / `revoke_subscription`) : qui,
+  quand, combien, avant/après, motif. Les accès offerts ne se mélangent pas aux paiements (`subscription_purchases`) : les recettes
+  restent justes. Journal d'audit, alerte de sécurité et **code OTP** à chaque action ; le patron est prévenu par notification.
+- **Essai gratuit** : désactiver ne coupe pas un essai en cours (l'essai dépend de la date de validation et du réglage global).
+- **« Tests DGI » en production** : l'onglet n'apparaît que pour une entreprise sur l'e-MCF de **test** ; le serveur refuse de toute façon
+  de jouer un cas en production. Les onglets Paramètres, Factures et Rapports X / Z / A restent pour tous les clients.
+
+## 04/11/2026 — Facture normalisée DGI : premiers retours de l'e-MCF de test
+
+- Premiers essais réels sur l'e-MCF de test (e-MCF `CD01005533-1`) : les cas 1, 6, 7, 9, 10 passent d'emblée ; ce qui suit vient du cas 8.
+- **Taxe spécifique : deux champs obligatoires** (`taxSpecificAmount` pour toute la quantité **et** `taxSpecificValue` par unité, erreur DGI 22).
+  Valeur par unité envoyée telle que saisie sur le produit, sinon déduite du total.
+- **Taxe spécifique en mode TTC : la DGI l'AJOUTE à la base et la TVA s'applique aussi dessus.** Ex. 3 × B à 11 600 TTC + 500 par
+  unité : prix 34 800 = 30 000 HT + 4 800 TVA ; + 1 500 dans la base ; TVA 16 % sur 31 500 = 5 040 ; total 36 540. Nous la traitions
+  comme déjà comprise dans le prix (36 300) : écart relevé par notre comparaison avant confirmation, donc **aucune facture fausse émise**.
+  TTC et HT donnent désormais la même facture à prix équivalents. Reste à confirmer par le cas 8 en HT.
+- **Rejouer un cas refusé** : l'ancienne facture est rangée « abandonnée » avec sa raison (la base l'exige) et une nouvelle est
+  créée ; son numéro de série reste dans le journal. À signaler à la DGI à l'homologation : des numéros de test abandonnés laissent
+  des trous dans la série.
+
+## 03/11/2026 (nuit) — Facture normalisée DGI : écran « Tests DGI » pour l'homologation
+
+- Les 29 cas de test de la DGI sont rejoués **depuis ScanLinkPay**, sur l'e-MCF de test, en TTC puis en HT : chaque cas devient une
+  vraie facture de test à imprimer et à vérifier sur le site de vérification de la DGI. Les rapports R01 à R03 se font dans
+  l'onglet Rapports.
+- **Périmètre** : seuls les cas de nos groupes déclarés (22 cas) se font ; les 7 autres sont marqués « hors périmètre » (guide
+  d'homologation : un SFE n'est pas obligé de couvrir tous les groupes). Si l'entreprise déclare plus tard d'autres groupes, ses
+  cas deviennent jouables d'eux-mêmes.
+- **Clients de test** : par défaut le NIF de l'entreprise (connu de l'e-MCF de test), modifiable à l'écran.
+- Pas de commentaire libre ajouté sur les factures de test : la DGI marque les commentaires B à H « réservés ».
+- Le portail e-DEF de test : demande d'e-MCF « SCANLINKPAY CAISSE TEST 1 » soumise le 03/11/2026 (en attente de la DGI). Chaque
+  point de facturation a son propre e-MCF : en production, il faudra peut-être un e-MCF (et un jeton) par magasin — à confirmer.
+
+## 03/11/2026 (soir) — Facture normalisée DGI : rapports X, Z et A (étape 5)
+
+- Les rapports sont **calculés une fois et gardés figés** (`fiscal_reports`, migration 091) : réimprimer redonne exactement le même
+  rapport (DUPLICATA à partir de la deuxième impression), jamais un recalcul. Suppression et modification refusées par la base.
+- **Z = clôture** numérotée (1, 2, 3…) depuis le dernier Z ; seuls le patron et les gérants la font, après confirmation. Le comptable
+  peut faire des X et lire tous les rapports. Les X sont aussi gardés (journal électronique).
+- Une facture entre dans le rapport selon la **date de sa normalisation par la DGI** : un bon provisoire normalisé le lendemain
+  compte dans la clôture suivante ; les bons non normalisés sont listés comme « ventes incomplètes ».
+- Dépôts et retraits d'espèces : ceux des caisses de tous les magasins de l'entreprise, par devise.
+- Le Z n'est pas bloqué par des bons provisoires en attente : il les compte comme ventes incomplètes (à confirmer auprès de la DGI,
+  question ajoutée à suivre lors de l'homologation).
+
+## 03/11/2026 — Facture normalisée DGI : fondations, moteur de calcul et liaison e-MCF (étapes 1 à 3)
+
+Plan validé avec le client (`docs/FACTURE_NORMALISEE.md`, « Plan proposé ») ; courriers à la DGI : `docs/facture-normalisee/COURRIERS_DGI.md`.
+- **Activation par entreprise** (`fiscal_profiles.enabled`, faux par défaut ; impossible sans NIF ni jeton) : les entreprises non
+  soumises ne voient rien changer. Tant que ScanLinkPay n'est pas homologué, on reste sur l'e-MCF **de test** (pas d'ISF de production :
+  `EMCF_ISF` absent → refus en production).
+- **Groupes déclarés à l'homologation** : A, B, C, E, H, K, O (choix du 03/11 : produits exonérés, taux normal, taux réduits 5 % et 1 %,
+  exportation, consignation des casiers, non-assujettis). Le moteur sait calculer les 16 groupes ; une entreprise n'utilise que ses
+  `allowed_tax_groups`. Types de facture : FV, FA (obligatoires), FT, EV, EA (et ET).
+- **Calcul (section 1.5 de la note 01/022)**, en entiers : TTC → base = plancher(total / (1 + t)), TVA = total − base ; HT → TVA =
+  plafond(base × t) — « en cas d'arrondi, la taxe est arrondie à la valeur supérieure » ; la taxe spécifique entre dans la base ;
+  groupe N = tout en TVA. La lecture exacte de la règle d'arrondi et de la taxe spécifique en TTC a été **confirmée sur l'e-MCF de test le 04/11/2026** (voir l'entrée « Tests DGI — premiers retours ») :
+  de toute façon, une facture n'est confirmée que si les montants de la DGI sont **identiques** aux nôtres (sinon CANCEL).
+- **Devises** : la facture DGI est en CDF (cas de test n° 26) ; un prix en USD est converti au taux du jour, l'équivalent USD et le
+  taux figurent sur la facture, taux à 1 % du taux BCC (référence : `/api/info/currencyRates` de l'e-MCF, question posée à la DGI).
+- **Jamais de doublon chez la DGI** : on envoie toujours l'instantané enregistré à l'émission (`request_snapshot`) ; sans réponse au bout
+  de 10 s, on relit les demandes en attente (statut + détails) pour retrouver notre numéro avant tout renvoi ; une confirmation
+  dont la réponse est perdue devient « À VÉRIFIER » et n'est **jamais** renvoyée automatiquement ; après un arrêt du serveur, la
+  confirmation est reprise depuis le journal `emcf_exchanges` (ajout seul, chaque demande et réponse gardée, sans le jeton).
+- **Sans réseau** (en attendant la réponse écrite de la DGI) : la vente donne un **bon provisoire non fiscal** (`status = provisional`),
+  normalisé automatiquement au retour du réseau par `RepriseFacturesService` (chaque minute, verrou de tâche, seulement si
+  `FACTURE_NORMALISEE_ACTIVE=true`).
+- **Numérotation** : série continue par entreprise et par année de gestion (heure de Kinshasa), `2026/000123`, attribuée à l'émission
+  et gardée pour tous les essais de la même facture. Une facture normalisée est figée (déclencheur) : seul le compteur de duplicata bouge.
+- **Avoirs** : patron et gérants seulement (avec code PIN, à l'étape 4) ; même prix et même groupe que la ligne d'origine, quantités
+  cumulées ≤ quantités vendues, l'origine doit être normalisée.
+- **Jeton e-MCF** : chiffré AES-256-GCM (`FISCAL_TOKEN_ENCRYPTION_KEY`, à défaut dérivé de `JWT_SECRET`), essayé auprès de la DGI avant
+  d'être gardé (refusé s'il appartient à un autre NIF), jamais renvoyé par l'API. RLS sans politique sur toutes les tables fiscales.
+- **HotelSaver** réutilisera le même moteur (`source_type = 'hotel'`).
+- **Toute vente est normalisée** (étape 4) : le caissier choisit le type de client et émet depuis le reçu ; s'il ne le fait pas dans les
+  2 minutes, ou si la vente vient du hors ligne, le serveur l'émet seul en « Personne physique » (`GestionFiscaleService.ramasser`).
+  Une vente ScanLinkPay est toujours facturée en TTC ; le portefeuille et la carte ScanLinkPay sont déclarés `AUTRE` en attendant
+  la réponse de la DGI (question 7 du courrier). La première impression est l'originale, les suivantes portent DUPLICATA.
+- Reste : étape 4 (écrans, routes, impression avec QR et montant en lettres), étape 5 (rapports X/Z/A), puis les 29 cas de test sur l'e-MCF
+  de test (dès que le jeton est créé) et le dossier d'homologation.
+
+---
+
+## 29/10/2026 (nuit) — L'application restée sur le logo qui tourne : réparation automatique du démarrage
+
+Constat (iPhone, après un déploiement) : l'écran du logo avec le rond qui tourne ne partait plus. C'est la page d'attente de
+`index.html` (`#boot-splash`), remplacée par React dès que le JavaScript démarre : donc le JavaScript ne chargeait pas. Vérifié sur le
+site en ligne : pendant un déploiement, le CDN servait un `index.html` qui pointait vers un fichier (`/assets/index-….js`) déjà
+supprimé (404), puis tout est rentré dans l'ordre quelques minutes plus tard (le site neuf s'ouvre normalement). Un téléphone qui
+avait gardé cette page restait bloqué, et comme c'est le JavaScript qui met l'application à jour, rien ne pouvait la réparer.
+- `public/boot-guard.js` (script classique à part, la CSP interdit l'inline) : si un fichier de l'application ne charge pas, ou si
+  l'application n'a pas démarré après 25 s, il supprime le service worker et ses copies puis recharge — **une fois** (10 minutes) ; au
+  2e échec le rond est remplacé par un message avec « Réessayer » et « Réparer l'application ».
+- Rien de ce qui appartient à la personne n'est touché (connexion, données, ventes en attente : localStorage). **Jamais sans réseau** :
+  la copie hors ligne est alors la seule.
+- Testé : démarrage normal (aucune réparation), script disparu (1 réparation puis message, pas de boucle), connexion et file d'attente
+  intactes, aucun effet hors ligne. Les 404 pendant un déploiement restent possibles (Render + CDN) ; la réparation les rend sans
+  conséquence durable.
+
+## 29/10/2026 — La barre du bas ne bouge plus quand un clavier s'ouvre
+
+Constat du propriétaire (iPhone, tous les claviers) : la barre de navigation du bas remontait au-dessus du clavier. Règle : elle reste
+figée en bas et le clavier la **couvre**, comme la barre du haut ne bouge pas.
+- `BottomNav` n'est plus ancrée au bord bas (`bottom-0`, que le navigateur remonte au-dessus du clavier) mais depuis le **haut** de
+  l'écran : `top = --app-h - sa hauteur`. `--app-h` (`hooks/useStableViewportHeight.ts`) est la hauteur de l'écran **sans clavier** :
+  elle n'est remesurée que si personne ne tape (champ qui ouvre un clavier = focus), à la rotation et à la fermeture du clavier.
+- Si le navigateur ne réduit pas la fenêtre mais **fait glisser la page** (viewport visuel), `--vv-top` ramène les deux barres (haut et
+  bas) du même décalage : elles restent au même endroit à l'écran.
+- `interactive-widget=resizes-visual` ajouté à la balise viewport (Chrome Android ne réduit plus la mise en page).
+- Vérifié dans Chromium (fenêtre réduite de 340 px à l'ouverture d'un champ : la barre reste sous le clavier, revient pile en bas à
+  la fermeture ; rotation ; décalage simulé de 300 px). **Pas vérifié sur un iPhone réel** (aucun moyen ici d'y ouvrir un clavier).
+
+## 28/10/2026 (nuit, suite) — Photos de profil et logos d'entreprise
+
+Demande du propriétaire : les clients et les marchands mettent leur photo de profil (changeable à volonté) ; pour une entreprise,
+l'image est le logo, changé par les responsables seulement ; la photo doit être légère mais bien visible, partout où l'avatar apparaît.
+- **Qui voit quoi** : client et marchand = leur photo ; le patron **et tout le personnel** (gérant, caissier, vendeur, magasinier,
+  comptable) = le logo de l'entreprise. « Responsables » = le propriétaire et les **gérants** actifs (constante
+  `LOGO_MANAGER_STAFF_ROLES`, une ligne à changer si le propriétaire veut le patron seul). Un employé ne peut pas mettre de photo
+  personnelle (refus clair) ; un caissier voit le logo avec la mention « seul le responsable peut le changer ».
+- **Poids** : l'application réduit l'image avant l'envoi (carré 256 px pour un visage, 512 px sur fond transparent pour un logo, WebP,
+  ≤ 60 Ko, sans métadonnées : `lib/image-compress.ts`), la personne voit l'aperçu et le poids avant d'enregistrer. Le serveur
+  **recommence** (`sharp`, `users/profile-photos.rules.ts`) : JPEG / PNG / WebP seulement (jamais SVG ni GIF), 2 Mo au plus,
+  rotation appliquée, métadonnées (lieu, date, appareil) retirées, sortie WebP de quelques dizaines de Ko. Ce qui est gardé ne
+  dépend donc jamais du client.
+- **Stockage** : bucket public `avatars` (migration **089**, aucune politique de lecture : la liste des fichiers, donc des
+  identifiants, n'est pas énumérable), nom aléatoire à chaque changement (`users/<id>/<hex>.webp`, `orgs/<id>/<hex>.webp`), l'ancien
+  fichier est supprimé, effacé aussi à la suppression du compte. `organizations.logo_url` est créé par la migration.
+- **Sécurité** : `PUT /users/me` n'accepte plus d'adresse d'avatar tapée par l'appelant (seule la photo envoyée compte) ; envoi limité
+  à 10 par minute ; changement / retrait de logo écrit au Journal (`organization_logo_changed` / `_removed`).
+- **Partout** : `SelfAvatar` (barre du haut, menu latéral, Plus, Profil) ; `UserAvatar` sans `src` reste la silhouette (le bénéficiaire
+  d'un envoi). Hors ligne : image en cache d'un mois (service worker), silhouette si absente ; le changement demande Internet (dit).
+- Pas fait : recadrage à la main (la photo est centrée automatiquement), logo sur les reçus et factures (ils utilisent le logo du
+  magasin), photo du destinataire à l'envoi (vie privée).
+**À faire** : migration 089 (Test puis production), redéploiement de l'API (nouvelle dépendance `sharp`) et du site, nouvelle APK.
+
+## 28/10/2026 (nuit) — Audit du hors ligne : réseau muet, cache de 14 jours
+
+Audit demandé par le propriétaire (« le hors ligne est notre point fort »). Vérifié dans un vrai navigateur sur le site
+construit (service worker compris), avec un faux serveur qu'on peut couper : Caisse supermarché et Ventes électronique,
+patron, caissier et vendeur, ordinateur et téléphone ; vente sans réseau, rechargement de la page sans réseau, retour du
+réseau (chaque vente reçue une seule fois, file vidée). Cela marchait. Trois défauts trouvés et corrigés :
+- **Réseau « muet »** (Wi-Fi sans Internet, 2G très faible : la connexion n'est pas refusée, elle ne répond jamais) :
+  « Encaisser » tournait sans fin, aucune bascule en hors ligne. Maintenant : les appels de la caisse et des Ventes
+  attendent 10 s au plus (`OFFLINE_FALLBACK_TIMEOUT_MS`, `lib/network.ts`), puis l'application passe en hors ligne et
+  propose l'encaissement en espèces ; plus aucune requête n'attend plus de 45 s (`lib/api.ts`). Le sondage « le serveur
+  est-il revenu ? » a la même limite.
+- **Cache gardé 24 h seulement** : un magasin coupé tout un week-end retrouvait un écran vide. Maintenant 14 jours
+  (`QUERY_CACHE_MAX_AGE`) ; le bandeau dit toujours l'âge des données ; le cache part à la déconnexion.
+- **Ouvrir la caisse sans réseau** : message clair (« l'ouverture a besoin du serveur ») au lieu d'une erreur muette.
+- **Garde-fou pour la suite** (demande du propriétaire : toute nouvelle fonctionnalité doit s'adapter au hors ligne) :
+  `linkpay-web/scripts/offline-manifest.mjs` + `npm run check:offline` (avant chaque build, et en CI) — un fichier qui écrit
+  sur le serveur sans être déclaré `offline` / `partial` / `online` (avec la raison) fait échouer la construction. Message
+  général « Cette action a besoin d'Internet » (`NeedsNetworkNotice`) pour toute écriture qui échoue faute de réseau et n'a pas
+  son propre chemin hors ligne. Marche à suivre : `docs/HORS_LIGNE.md` ; règle ajoutée à `AGENTS.md`.
+- **Bureau d'échange** : volontairement **en ligne seulement** (taux garanti 60 s par le serveur, deux soldes touchés à la
+  fois, argent ScanLinkPay). Sans réseau le bouton affiche « Internet requis » et l'écran explique pourquoi.
+Limites connues, non traitées : ouvrir / fermer une caisse, créer ou modifier un produit, mettre un ticket en attente
+restent en ligne ; au-delà d'environ 8 000 produits le cache (localStorage, ~5 Mo) ne tient plus et le catalogue n'est
+pas gardé pour le hors ligne ; un appel qui expire alors que le serveur l'a quand même traité peut laisser un ticket
+ouvert orphelin côté serveur (sans effet sur le stock ni l'argent).
 
 ## 28/10/2026 (soir) — « Annuler » sur l'écran de code PIN ramène à l'étape précédente
 
@@ -797,3 +984,19 @@ Si le code part avant les migrations : 067 → la page manuelle reste correcte ;
   `stock_alert` / `stock_out` (sonnerie = la voix, `res/raw`).
 - **Messages d'échec Mobile Money** : `explainMobileMoneyRefusal` traduit le refus du fournisseur (solde, PIN, limite, numéro, réseau) en phrase claire avec l'opérateur du numéro ; un message qui parle du solde MARCHAND n'est pas
   attribué au payeur. Après un paiement lancé puis échoué, FlexPaie ne dit jamais POURQUOI : l'écran liste les causes usuelles, la plus probable d'abord (`mobileMoneyFailedAdvice`).
+
+## Facture normalisée — groupe de taxation par catégorie (migration 093)
+- **Ordre de décision du groupe d'un article** : groupe de la fiche produit (`stock_items.tax_group`) → groupe de sa catégorie (`fiscal_category_groups`) → groupe par défaut de l'entreprise (B si assujettie à la TVA, sinon K). Une facture déjà normalisée reste figée : changer une catégorie n'affecte que les prochaines factures.
+- Réglage unique dans Paramètres › « Groupe de taxation par catégorie » : toutes les catégories des secteurs (supermarché, électronique, téléphonie…) plus celles que les produits utilisent déjà. Réservé au droit « gestion ». Seuls les groupes autorisés par le profil fiscal sont proposés.
+- Le bon groupe de chaque produit reste de la responsabilité de l'entreprise (ou de son comptable) ; LinkPay n'en décide pas à sa place.
+- **Journal des changements de groupe (migration 094)** : table `fiscal_group_history`, en ajout seul (un déclencheur refuse toute modification ou suppression, et l'API n'a que les droits de lecture et d'ajout). Une ligne par changement réel — produit (création avec groupe, modification, retrait), catégorie (réglage, changement, retrait), groupe par défaut de l'entreprise : qui, quand, ancien et nouveau groupe, nom lisible du produit ou de la catégorie au moment du changement. Pas de clé étrangère : l'historique survit à la suppression d'un produit ou d'une personne. Écrit par l'API (`journaliserGroupe`) après le changement ; si l'écriture du journal échoue, l'action de l'utilisateur n'est pas annulée mais l'erreur est inscrite dans les journaux du serveur. Visible dans Paramètres › « Historique des changements de groupe » (patron, gérants, comptable). Limite connue : un changement fait directement dans la base, hors API, n'est pas journalisé.
+
+## 07/11/2026 — Facture normalisée : écran « À propos » et factures spéciales
+- **À propos** (Paramètres › « À propos du logiciel ») : nom, version (`logiciel.ts`, à faire évoluer à chaque livraison et à communiquer à la DGI), ISF, environnement de l'e-MCF, NIM et NIF. L'ISF de production n'est jamais inventé : tant qu'il n'est pas configuré (`EMCF_ISF`), l'écran dit « pas encore attribué ». Répond à l'exigence « vérifier la version installée » du manuel de contrôle.
+- **Factures spéciales** (Factures › « Facture spéciale », patron et gérants) : acompte (FT), vente à l'exportation (EV), acompte à l'exportation (ET), remise / ristourne / rabais (avoir RRR sans facture d'origine, avec le code PIN). L'avoir d'une vente d'exportation ou d'un acompte à l'exportation (EA) se fait depuis la facture, comme les autres avoirs. Un seul moyen de paiement pour tout le total : l'API accepte `moyen_paiement` et calcule le total avec le même moteur que l'e-MCF (le paiement est donc toujours égal au total). Le groupe E n'est offert que pour les exportations.
+
+## 07/11/2026 — Arrondi de la TVA aligné sur l'e-MCF de la DGI (trouvé par la première vente réelle à la caisse)
+- Vente de 2 000,00 en groupe B + 3 000,00 en groupe A : l'e-MCF de test donne **base 1 724,14 et TVA 275,86** ; ScanLinkPay calculait 1 724,13 et 275,87 (TVA « arrondie vers le haut », lecture trop littérale de la note de service). La facture a été refusée avant toute confirmation (comparaison des totaux), donc rien d'erroné n'a été émis.
+- **Règle retenue** : la TVA est arrondie au **centime le plus proche** (demi vers le haut), la base est le reste (TTC) ; en HT, TVA = base × taux arrondie de la même façon. Cela correspond à 1.5.2 (« valeur la plus proche ») ; l'arrondi « vers le haut » de 1.5.7 ne joue que pour garder base + TVA = total.
+- Les 29 cas de test × TTC et HT donnent exactement les mêmes montants qu'avant : les 44 factures déjà vérifiées ne changent pas. Pour le mode HT, la règle est celle de 1.5.2 faute de preuve contraire ; si l'e-MCF diffère, la comparaison des totaux le détectera avant toute confirmation.
+- Une facture déjà refusée pour « montants différents » (code ECART) voit ses totaux **recalculés** à partir de ses lignes enregistrées avant le nouvel essai (bouton « Réessayer ») ; la requête envoyée à la DGI reste la même.

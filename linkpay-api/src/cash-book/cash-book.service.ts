@@ -734,7 +734,7 @@ export class CashBookService {
     }).select().single();
     if (error) {
       if ((error as any).code === '23505') { const dup = await already(); if (dup) return dup; }
-      if (clientRef && /client_ref/.test(error.message)) this.logger.error('organization_expenses.client_ref missing — run migration 091');
+      if (clientRef && /client_ref/.test(error.message)) this.logger.error('organization_expenses.client_ref missing — run migration 097');
       throw new Error(`Failed to record the expense: ${error.message}`);
     }
 

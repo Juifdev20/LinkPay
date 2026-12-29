@@ -88,6 +88,17 @@ export class CommissionsController {
     return rule;
   }
 
+  @Put('rules/:id/activate')
+  @Roles('super_admin')
+  @UseGuards(RolesGuard, OtpStepUpGuard)
+  @RequireOtp()
+  @ApiOperation({ summary: 'Reactivate a commission rule (replaces the active one of the same currency and scope)' })
+  async activateRule(@Param('id') id: string, @CurrentUser('id') userId: string) {
+    const rule = await this.commissionsService.activateRule(id);
+    await this.alerts.alert({ severity: 'warning', title: 'Commission réactivée', body: `La règle ${id} a été réactivée par ${userId}.` });
+    return rule;
+  }
+
   @Put('rules/:id/deactivate')
   @Roles('super_admin')
   @UseGuards(RolesGuard, OtpStepUpGuard)

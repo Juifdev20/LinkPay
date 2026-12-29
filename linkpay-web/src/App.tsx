@@ -11,6 +11,8 @@ import { useAuthStore } from '@/lib/auth-store';
 import { FEATURES } from '@/lib/features';
 import { useOutboxRunner } from '@/hooks/useOutboxRunner';
 import { RequireOnline } from '@/components/RequireOnline';
+import { NeedsNetworkNotice } from '@/components/NeedsNetworkNotice';
+import { useStableViewportHeight } from '@/hooks/useStableViewportHeight';
 import { useEffect, Suspense } from 'react';
 import { lazyPage, prefetchPages, PageFallback } from '@/lib/lazy-page';
 import { startScreenProtection } from '@/lib/screen-protection';
@@ -70,6 +72,8 @@ const AdminDashboard = lazyPage(() => import('@/pages/admin/Dashboard'));
 const AdminMerchantsPage = lazyPage(() => import('@/pages/admin/Merchants'));
 const AdminUsersPage = lazyPage(() => import('@/pages/admin/Users'));
 const AdminSettlementsPage = lazyPage(() => import('@/pages/admin/Settlements'));
+const AdminTransactionsPage = lazyPage(() => import('@/pages/admin/Transactions'));
+const AdminWalletMovementsPage = lazyPage(() => import('@/pages/admin/WalletMovements'));
 const AdminCommissionsPage = lazyPage(() => import('@/pages/admin/Commissions'));
 const StaffWalletPage = lazyPage(() => import('@/pages/staff/StaffWallet'));
 const BusinessWalletPage = lazyPage(() => import('@/pages/organization/BusinessWallet'));
@@ -103,6 +107,7 @@ const SalesPage = lazyPage(() => import('@/pages/organization/Sales'));
 const SalesDashboardPage = lazyPage(() => import('@/pages/organization/SalesDashboard'));
 const SalesHistoryPage = lazyPage(() => import('@/pages/organization/SalesHistory'));
 const CompanyProfilePage = lazyPage(() => import('@/pages/organization/CompanyProfile'));
+const FactureNormaliseePage = lazyPage(() => import('@/pages/organization/FactureNormalisee'));
 const OrganizationTransactionsPage = lazyPage(() => import('@/pages/organization/Transactions'));
 const OrganizationReceivePage = lazyPage(() => import('@/pages/organization/Receive'));
 import StaffHome from '@/pages/staff/StaffHome';
@@ -194,6 +199,9 @@ export default function App() {
   // What was done offline goes to the server as soon as it can (lib/outbox.ts).
   useOutboxRunner();
 
+  // The bottom bar stays at the bottom when a keyboard opens: the keyboard covers it (hooks/useStableViewportHeight.ts).
+  useStableViewportHeight();
+
   // Android app: verify the phone (Play Integrity + root checks) when the app opens with a session — at most every 6 hours.
   useEffect(() => {
     if (isAuthenticated) void runDeviceCheck();
@@ -215,6 +223,7 @@ export default function App() {
   return (
     <>
       <InstallPrompt />
+      <NeedsNetworkNotice />
       <AppLockGate />
       <ForcePasswordChangeGate />
       <OtpPromptDialog />
@@ -301,7 +310,7 @@ export default function App() {
         <Route path="wallet/scan" element={<ScanQrPage />} />
         <Route path="wallet/withdraw" element={<RequireOnline what="Retirer de l'argent"><WithdrawPage /></RequireOnline>} />
         {/* Bureau d'échange: clients, shops and business owners (the server decides again, and hides it until the team switches it on). */}
-        <Route path="exchange" element={<ProtectedRoute roles={rolesFor('/dashboard/exchange')}><RequireOnline what="Le Bureau d'échange"><ExchangePage /></RequireOnline></ProtectedRoute>} />
+        <Route path="exchange" element={<ProtectedRoute roles={rolesFor('/dashboard/exchange')}><RequireOnline what="Le Bureau d'échange" why="le taux est garanti 60 secondes par le serveur, et l'échange touche vos deux soldes à la fois"><ExchangePage /></RequireOnline></ProtectedRoute>} />
         <Route path="wallet/pin" element={<SetPinPage />} />
         <Route path="wallet/transactions" element={<WalletTransactionsPage />} />
         <Route path="card" element={<ProtectedRoute roles={rolesFor('/dashboard/card')}><MyCardPage /></ProtectedRoute>} />
@@ -371,6 +380,22 @@ export default function App() {
           element={
             <ProtectedRoute roles={['admin', 'super_admin']}>
               <AdminSettlementsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="admin/transactions"
+          element={
+            <ProtectedRoute roles={['admin', 'super_admin']}>
+              <AdminTransactionsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="admin/wallet-movements"
+          element={
+            <ProtectedRoute roles={['admin', 'super_admin']}>
+              <AdminWalletMovementsPage />
             </ProtectedRoute>
           }
         />
@@ -491,6 +516,14 @@ export default function App() {
           element={
             <ProtectedRoute roles={rolesFor('/dashboard/organization/profile')}>
               <CompanyProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="organization/facture-normalisee"
+          element={
+            <ProtectedRoute roles={rolesFor('/dashboard/organization/facture-normalisee')}>
+              <FactureNormaliseePage />
             </ProtectedRoute>
           }
         />

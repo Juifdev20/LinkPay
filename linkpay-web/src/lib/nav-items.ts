@@ -1,5 +1,5 @@
 import { isSupermarket } from '@/lib/sectors';
-import { ArrowLeftRight, LayoutDashboard, QrCode, Receipt, Wallet, Users, UserCog, ShieldCheck, Settings, Percent, Building2, UsersRound, RefreshCcw, PiggyBank, Bell, Boxes, ShoppingCart, BarChart3, History, ClipboardList, ScrollText, Store, SlidersHorizontal, ShieldAlert, Sparkles, CreditCard, ScanLine, ArrowUpFromLine, FileBarChart, Truck, CloudUpload, Landmark, PackageSearch, Handshake, Vault, type LucideIcon } from 'lucide-react';
+import { ArrowLeftRight, LayoutDashboard, QrCode, Receipt, Wallet, Users, UserCog, ShieldCheck, Settings, Percent, Building2, UsersRound, RefreshCcw, PiggyBank, Bell, Boxes, ShoppingCart, BarChart3, History, ClipboardList, ScrollText, Store, SlidersHorizontal, ShieldAlert, Sparkles, CreditCard, ScanLine, ArrowUpFromLine, FileBarChart, Truck, CloudUpload, Landmark, PackageSearch, Handshake, Vault, FileCheck2, type LucideIcon } from 'lucide-react';
 
 import { FEATURES } from '@/lib/features';
 import { ALL_ROLES, STAFF_ROLES, PERSONAL_ROLES, rolesFor } from '@/lib/permissions';
@@ -95,6 +95,7 @@ export const navItems: NavItem[] = [
   { to: '/dashboard/organization/staff', label: 'Utilisateurs internes', icon: Users, roles: rolesFor('/dashboard/organization/staff'), labelFor: { gerant: 'Mes employés' }, section: 'business' },
   { to: '/dashboard/team', label: 'Équipe', icon: UsersRound, roles: ['merchant'], section: 'business' },
   { to: '/dashboard/organization/stores', label: 'Stations', icon: Store, roles: rolesFor('/dashboard/organization/stores'), section: 'business' },
+  { to: '/dashboard/organization/facture-normalisee', label: 'Facture normalisée DGI', icon: FileCheck2, roles: rolesFor('/dashboard/organization/facture-normalisee'), section: 'business' },
   { to: '/dashboard/organization/profile', label: 'Profil entreprise', icon: Building2, roles: rolesFor('/dashboard/organization/profile'), section: 'business' },
   { to: '/dashboard/organization/subscription', label: 'Abonnement', icon: Sparkles, roles: rolesFor('/dashboard/organization/subscription'), section: 'business' },
 
@@ -121,6 +122,8 @@ export const navItems: NavItem[] = [
   { to: '/dashboard/admin/organizations', label: 'Entreprises', icon: Building2, roles: ['admin', 'super_admin'], section: 'admin' },
   { to: '/dashboard/admin/merchants', label: 'Commerçants', icon: Users, roles: ['admin', 'super_admin'], section: 'admin' },
   { to: '/dashboard/admin/cards', label: 'Cartes', icon: CreditCard, roles: ['admin', 'super_admin'], section: 'admin' },
+  { to: '/dashboard/admin/transactions', label: 'Transactions', icon: Receipt, roles: ['admin', 'super_admin'], section: 'admin' },
+  { to: '/dashboard/admin/wallet-movements', label: 'Mouvements des portefeuilles', icon: ArrowLeftRight, roles: ['admin', 'super_admin'], section: 'admin' },
   { to: '/dashboard/admin/settlements', label: 'Règlements', icon: Wallet, roles: ['admin', 'super_admin'], section: 'admin' },
   // What ScanLinkPay may take out of its FlexPaie account without touching the users' money (migration 079).
   { to: '/dashboard/admin/treasury', label: 'Trésorerie', icon: Landmark, roles: ['super_admin'], section: 'admin' },
@@ -191,6 +194,8 @@ const ADMIN_HUBS: { label: string; icon: LucideIcon; section: NavSection; pages:
     pages: [
       { to: '/dashboard/admin/treasury', tab: 'Trésorerie' },
       { to: '/dashboard/admin/withdrawals', tab: 'Retraits à traiter' },
+      { to: '/dashboard/admin/transactions', tab: 'Transactions' },
+      { to: '/dashboard/admin/wallet-movements', tab: 'Portefeuilles' },
       { to: '/dashboard/admin/settlements', tab: 'Règlements' },
       { to: '/dashboard/admin/banks', tab: 'Banques de retrait' },
       { to: '/dashboard/admin/exchange', tab: "Bureau d'échange" },
