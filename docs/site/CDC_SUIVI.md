@@ -23,3 +23,10 @@ Légende : [x] fait · [ ] reste. Mis à jour à chaque lot poussé sur `site_sc
 
 ## Phases 2 et 3
 - [ ] Blog, newsletter, anglais, état détaillé, vidéos
+
+## Contrôles faits le 29/12/2026
+- [x] Accueil comparé aux maquettes officielles (ordinateur 1440 px, mobile) : mêmes 12 blocs, même ordre ; billets détourés discrets derrière les écrans
+- [x] Lighthouse mobile : accueil 97/97/100/100, Tarifs 99/98/100/100, Télécharger 99/95/100/100 (performance, accessibilité, bonnes pratiques, SEO) ; contrastes et ordre des titres corrigés ensuite
+- [x] API publique lue sur la base après migration 098 : `/site/public`, `/site/releases`, `/site/faq`, `/site/fees-preview` répondent
+- [ ] Écran Super Admin « Site web » à essayer par le patron (connexion super admin + code de confirmation) ; rien n'a été publié
+- [ ] Valeurs de la base à régler avant la mise en ligne : bureau d'échange (« Disponible » tant que son interrupteur est ouvert), prix d'abonnement, essai, règle de commission générale

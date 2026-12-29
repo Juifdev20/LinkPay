@@ -29,7 +29,7 @@ export function PricingPlans() {
         <div className="text-sm font-bold">Commerçant</div><div className="text-xs text-white/70">Encaissez par QR et par lien</div>
         <div className="mt-5 text-5xl font-extrabold">{pct}<span className="ml-1.5 text-xs font-medium text-white/70">par encaissement</span></div>
         <ul className="mt-6 space-y-2.5 text-white/85">
-          {[`Minimum ${String(pricing.merchantMin).replace('.', ',')} $ · maximum ${pricing.merchantMax} $`, 'Commission payée par vous, par le client ou partagée', 'Règlements et remboursements', 'Équipe de caissiers invités'].map((t) => <li key={t} className="flex items-start gap-2 text-[13px]"><Ic name="check" size={15} className="mt-0.5 shrink-0 text-sky" />{t}</li>)}
+          {[...(pricing.merchantMin > 0 || pricing.merchantMax > 0 ? [`${pricing.merchantMin > 0 ? `Minimum ${String(pricing.merchantMin).replace('.', ',')} $` : ''}${pricing.merchantMin > 0 && pricing.merchantMax > 0 ? ' · ' : ''}${pricing.merchantMax > 0 ? `maximum ${pricing.merchantMax} $` : ''}`] : []), 'Commission payée par vous, par le client ou partagée', 'Règlements et remboursements', 'Équipe de caissiers invités'].map((t) => <li key={t} className="flex items-start gap-2 text-[13px]"><Ic name="check" size={15} className="mt-0.5 shrink-0 text-sky" />{t}</li>)}
         </ul>
         <a href={`${FALLBACK.appUrl}/register`} className="btn btn-white mt-8 w-full">Ouvrir un compte commerçant</a>
       </div>
@@ -80,7 +80,10 @@ export function FeesSimulator() {
     if (remote) return { fee: remote.fee, payer: remote.payer, merchant: remote.merchant, estimate: false, label: `${String(pricing.merchantPercent).replace('.', ',')} %` };
     let fee = Math.round((cents * pricing.merchantPercent) / 100);
     const estimate = true;
-    if (cur === 'USD') fee = Math.min(Math.max(fee, Math.round(pricing.merchantMin * 100)), Math.round(pricing.merchantMax * 100));
+    if (cur === 'USD') {
+      if (pricing.merchantMin > 0) fee = Math.max(fee, Math.round(pricing.merchantMin * 100));
+      if (pricing.merchantMax > 0) fee = Math.min(fee, Math.round(pricing.merchantMax * 100));
+    }
     const merchantFee = who === 'merchant' ? fee : who === 'shared' ? Math.floor(fee / 2) : 0;
     const customerFee = fee - merchantFee;
     return { fee, payer: cents + customerFee, merchant: cents - merchantFee, estimate, label: `${String(pricing.merchantPercent).replace('.', ',')} %` };
