@@ -256,7 +256,7 @@ export function ContactForm({ initialKind = 'contact' }: { initialKind?: 'contac
         <label className="mt-4 block text-[11px] font-bold text-muted" htmlFor="c-msg">Message</label>
         <textarea id="c-msg" name="message" rows={5} className={`${field} py-3`} />
         <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
-        {err && <p role="alert" className="mt-3 text-xs font-semibold text-red-600">{err}</p>}
+        {err && <p role="alert" className="mt-3 text-xs font-semibold text-red-600 dark:text-red-400">{err}</p>}
         <button type="submit" disabled={state === 'sending'} className="btn btn-primary mt-5 w-full sm:w-auto">{state === 'sending' ? 'Envoi…' : 'Envoyer'}</button>
         {state === 'sent' && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">Merci, votre message est envoyé. Nous répondons sous 24 h ouvrées.</p>}
         {state === 'queued' && <p role="status" className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Pas de réseau : votre message est gardé sur cet appareil et partira dès que la connexion revient.</p>}

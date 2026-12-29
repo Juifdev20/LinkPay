@@ -103,6 +103,11 @@ async function bootstrap() {
   if (frontendUrl && !allowedOrigins.includes(frontendUrl)) {
     allowedOrigins.push(frontendUrl);
   }
+  // Site vitrine public (domaine à lui) : il lit l'API publique en lecture seule (/site/*). Plusieurs adresses possibles,
+  // séparées par des virgules (ex. SITE_URL=https://scanlinkpay.com,https://www.scanlinkpay.com).
+  for (const origin of String(configService.get<string>('SITE_URL') ?? '').split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean)) {
+    if (!allowedOrigins.includes(origin)) allowedOrigins.push(origin);
+  }
   app.enableCors({
     origin: allowedOrigins,
     credentials: true,

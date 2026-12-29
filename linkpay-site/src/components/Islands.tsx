@@ -16,7 +16,7 @@ export function ThemeToggle() {
   };
   return (
     <button type="button" onClick={toggle} aria-label={dark ? 'Passer au thème clair' : 'Passer au thème sombre'}
-      className="grid h-10 w-10 place-items-center rounded-full border border-line bg-surface text-ink transition hover:border-brand">
+      className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink transition hover:border-brand">
       <Ic name={dark ? 'sun' : 'moon'} size={16} />
     </button>
   );

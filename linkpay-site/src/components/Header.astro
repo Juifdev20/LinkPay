@@ -13,19 +13,19 @@ const links = [
 ];
 ---
 <header id="hdr" data-hero={hero ? 'true' : 'false'} class="hdr fixed inset-x-0 top-0 z-50 transition-colors">
-  <div class="wrap flex h-[68px] items-center justify-between gap-4">
+  <div class="wrap flex h-[68px] items-center justify-between gap-2 sm:gap-4">
     <a href="/" class="flex items-center gap-2.5" aria-label="ScanLinkPay, accueil">
       <img src="/logo.png" alt="" width="36" height="36" class="h-9 w-9 rounded-[10px]" />
-      <span class="logo-text text-[17px] font-extrabold tracking-tight">ScanLink<span class="text-sky">Pay</span></span>
+      <span class="logo-text text-[15px] font-extrabold tracking-tight sm:text-[17px]">ScanLink<span class="text-sky">Pay</span></span>
     </a>
     <nav class="hidden items-center gap-7 lg:flex" aria-label="Navigation principale">
       {links.map(([href, label]) => (
         <a href={href} class:list={['nav-link text-[13px] font-medium transition', here === href && 'is-here']}>{label}</a>
       ))}
     </nav>
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-1.5 sm:gap-2">
       <ThemeToggle client:load />
-      <a href="/telecharger" class="btn btn-primary !min-h-[40px] !px-5 text-xs">Télécharger</a>
+      <a href="/telecharger" class="btn btn-primary !min-h-[40px] !px-4 text-xs sm:!px-5">Télécharger</a>
       <button id="burger" type="button" class="burger grid h-10 w-10 place-items-center rounded-full border lg:hidden" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mnav">
         <Icon name="menu" size={18} />
       </button>

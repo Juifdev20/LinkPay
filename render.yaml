@@ -16,6 +16,9 @@ services:
         value: 3000
       - key: FRONTEND_URL
         sync: false
+      # Adresse(s) du site vitrine public (CORS en lecture : /site/*), séparées par des virgules
+      - key: SITE_URL
+        sync: false
       - key: BACKEND_URL
         sync: false
       - key: SUPABASE_URL
