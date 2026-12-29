@@ -75,6 +75,7 @@ const AdminSettlementsPage = lazyPage(() => import('@/pages/admin/Settlements'))
 const AdminTransactionsPage = lazyPage(() => import('@/pages/admin/Transactions'));
 const AdminWalletMovementsPage = lazyPage(() => import('@/pages/admin/WalletMovements'));
 const AdminCommissionsPage = lazyPage(() => import('@/pages/admin/Commissions'));
+const AdminSiteWebPage = lazyPage(() => import('@/pages/admin/SiteWeb'));
 const StaffWalletPage = lazyPage(() => import('@/pages/staff/StaffWallet'));
 const BusinessWalletPage = lazyPage(() => import('@/pages/organization/BusinessWallet'));
 const OrgTreasuryPage = lazyPage(() => import('@/pages/organization/Treasury'));
@@ -404,6 +405,14 @@ export default function App() {
           element={
             <ProtectedRoute roles={['super_admin']}>
               <AdminCommissionsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="admin/site-web"
+          element={
+            <ProtectedRoute roles={['super_admin']}>
+              <AdminSiteWebPage />
             </ProtectedRoute>
           }
         />

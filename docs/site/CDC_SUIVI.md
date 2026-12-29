@@ -14,7 +14,12 @@ Légende : [x] fait · [ ] reste. Mis à jour à chaque lot poussé sur `site_sc
 - [ ] À fournir : textes légaux validés, contacts, liens de téléchargement, URL de l'application (CDC §13)
 
 ## Lot C — API publique et Super Admin « Site web » (§14)
-- [ ] Migration 098 + API publique + routes super admin + écran SiteWeb
+- [x] Migration `098_site_web.sql` (à exécuter : LinkPay Test puis production) ; `base_test.sql` régénéré
+- [x] API publique en lecture seule (`/site/public`, `/site/releases`, `/site/faq`, `/site/fees-preview`, `/site/contact`, `/site/download`), limitée en débit
+- [x] Routes super admin `/admin/site/*` : brouillon, aperçu, publication, retour arrière, versions (SHA-256 calculée), FAQ, boîte de réception, journal d'audit, OTP
+- [x] Écran `Site web` du portail (6 onglets, maquette §15.5), hors ligne : lecture seule
+- [x] Site relié à l'API : liens et versions, boutiques, disponibilités, bandeau, état des services, texte d'accroche, FAQ, simulateur, compteur de téléchargements
+- [ ] Témoignages et partenaires, annonces/actualités, pages légales éditables, statistiques de visites : phase 2
 
 ## Phases 2 et 3
 - [ ] Blog, newsletter, anglais, état détaillé, vidéos

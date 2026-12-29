@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { PhoneWallet, DeskPos, CardMock } from '../components/Mocks';
-import { StoreBadges, DirectDownload, ForWho, DownloadTabs, Faq } from '../components/Islands';
+import { StoreBadges, DirectDownload, ForWho, DownloadTabs, Faq, DynText } from '../components/Islands';
 import { HOME_FAQ } from '../lib/faq';
 import { APP_URL } from '../lib/site-data';
 
@@ -46,7 +46,7 @@ const security = [
       <div>
         <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-medium backdrop-blur"><i class="h-1.5 w-1.5 rounded-full bg-emerald-400"></i>Pensé pour la République démocratique du Congo</span>
         <h1 class="mt-5 text-[2.6rem] font-extrabold leading-[1.05] tracking-tight md:text-6xl">Payez. Recevez.<br /><span class="text-sky">Simplement.</span></h1>
-        <p class="mt-5 max-w-lg text-base text-white/80 md:text-lg">Portefeuille en francs et en dollars, paiement par QR, caisse qui marche sans réseau, stock et rapports. Sur téléphone comme sur ordinateur.</p>
+        <p class="mt-5 max-w-lg text-base text-white/80 md:text-lg"><DynText client:load field="heroText" fallback="Portefeuille en francs et en dollars, paiement par QR, caisse qui marche sans réseau, stock et rapports. Sur téléphone comme sur ordinateur." /></p>
         <div class="mt-7 flex flex-col gap-3 sm:flex-row">
           <a href={`${APP_URL}/register`} class="btn btn-primary">Créer un compte gratuit</a>
           <a href="#fonctionnalites" class="btn btn-ghost">Voir les fonctionnalités</a>

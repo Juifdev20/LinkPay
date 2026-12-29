@@ -52,7 +52,7 @@ export function FeesSimulator() {
   const [amount, setAmount] = useState('100');
   const [cur, setCur] = useState<'USD' | 'CDF'>('USD');
   const [who, setWho] = useState<Who>('merchant');
-  const [remote, setRemote] = useState<{ fee: number } | null>(null);
+  const [remote, setRemote] = useState<{ fee: number; payer: number; merchant: number } | null>(null);
 
   const cents = Math.round((Number(amount.replace(',', '.')) || 0) * 100);
 
@@ -63,26 +63,24 @@ export function FeesSimulator() {
     const ctrl = new AbortController();
     const t = setTimeout(async () => {
       try {
-        const q = new URLSearchParams({ amount_cents: String(cents), currency: cur });
+        const model = who === 'merchant' ? 'MERCHANT_PAID' : who === 'customer' ? 'CUSTOMER_PAID' : 'SHARED';
+        const q = new URLSearchParams({ amount_cents: String(cents), currency: cur, commission_model: model });
         const res = await fetch(`${API_URL}/site/fees-preview?${q}`, { signal: ctrl.signal });
         if (!res.ok) return;
         const j = await res.json();
-        const fee = Number(j?.fee_cents ?? j?.data?.fee_cents);
-        if (Number.isFinite(fee)) setRemote({ fee });
+        const fee = Number(j?.fee_cents), payer = Number(j?.total_cents), merchant = Number(j?.net_cents);
+        if ([fee, payer, merchant].every(Number.isFinite) && j?.rule_found !== false) setRemote({ fee, payer, merchant });
       } catch { /* pas de réseau : estimation */ }
     }, 350);
     return () => { clearTimeout(t); ctrl.abort(); };
-  }, [cents, cur]);
+  }, [cents, cur, who]);
 
   const quote: Quote | null = useMemo(() => {
     if (cents < 100) return null;
-    let fee: number; let estimate = false;
-    if (remote) fee = remote.fee;
-    else {
-      estimate = true;
-      fee = Math.round((cents * pricing.merchantPercent) / 100);
-      if (cur === 'USD') fee = Math.min(Math.max(fee, Math.round(pricing.merchantMin * 100)), Math.round(pricing.merchantMax * 100));
-    }
+    if (remote) return { fee: remote.fee, payer: remote.payer, merchant: remote.merchant, estimate: false, label: `${String(pricing.merchantPercent).replace('.', ',')} %` };
+    let fee = Math.round((cents * pricing.merchantPercent) / 100);
+    const estimate = true;
+    if (cur === 'USD') fee = Math.min(Math.max(fee, Math.round(pricing.merchantMin * 100)), Math.round(pricing.merchantMax * 100));
     const merchantFee = who === 'merchant' ? fee : who === 'shared' ? Math.floor(fee / 2) : 0;
     const customerFee = fee - merchantFee;
     return { fee, payer: cents + customerFee, merchant: cents - merchantFee, estimate, label: `${String(pricing.merchantPercent).replace('.', ',')} %` };
@@ -158,11 +156,17 @@ export function ServiceStatus() {
 export function HelpCenter() {
   const [q, setQ] = useState('');
   const [profile, setProfile] = useState('Tous');
-  const profiles = ['Tous', ...FAQ_BY_PROFILE.map((p) => p.profile)];
+  const [remoteFaq, setRemoteFaq] = useState<typeof FAQ_BY_PROFILE | null>(null);
+  useEffect(() => {
+    if (!API_URL) return;
+    fetch(`${API_URL}/site/faq`).then((r) => (r.ok ? r.json() : null)).then((j) => { if (Array.isArray(j) && j.length) setRemoteFaq(j); }).catch(() => {});
+  }, []);
+  const source = remoteFaq ?? FAQ_BY_PROFILE;
+  const profiles = ['Tous', ...(remoteFaq ?? FAQ_BY_PROFILE).map((p) => p.profile)];
   const items = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    return FAQ_BY_PROFILE.filter((p) => profile === 'Tous' || p.profile === profile).flatMap((p) => p.items.map((i) => ({ ...i, q: i.q }))).filter((i) => !needle || (i.q + ' ' + i.a).toLowerCase().includes(needle));
-  }, [q, profile]);
+    return source.filter((p) => profile === 'Tous' || p.profile === profile).flatMap((p) => p.items.map((i) => ({ ...i, q: i.q }))).filter((i) => !needle || (i.q + ' ' + i.a).toLowerCase().includes(needle));
+  }, [q, profile, source]);
   return (
     <div>
       <div className="mx-auto max-w-xl">

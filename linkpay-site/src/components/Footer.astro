@@ -1,5 +1,6 @@
 ---
 import { APP_URL } from '../lib/site-data';
+import { FooterLinks } from './Islands';
 const cols = [
   ['Produit', [['/fonctionnalites', 'Fonctionnalités'], ['/securite', 'Sécurité'], ['/tarifs', 'Tarifs'], ['/telecharger', 'Télécharger']]],
   ['Assistance', [['/aide', 'Aide et questions'], ['/contact', 'Nous contacter'], ['/etat-des-services', 'État des services']]],
@@ -11,6 +12,7 @@ const cols = [
     <div>
       <a href="/" class="flex items-center gap-2.5"><img src="/logo.png" alt="" width="34" height="34" class="h-[34px] w-[34px] rounded-[9px]" loading="lazy" /><span class="text-base font-extrabold">ScanLink<span class="text-sky">Pay</span></span></a>
       <p class="mt-4 max-w-xs text-xs leading-relaxed text-white/60">Payez. Recevez. Simplement. Portefeuille, paiement par QR, caisse et gestion de commerce pour la République démocratique du Congo.</p>
+      <FooterLinks client:idle />
     </div>
     {cols.map(([title, links]) => (
       <nav aria-label={title}>

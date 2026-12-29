@@ -40,6 +40,7 @@ import { TontinesModule } from './tontines/tontines.module';
 import { SavingsModule } from './savings/savings.module';
 import { ExpenseTrackerModule } from './expense-tracker/expense-tracker.module';
 import { PlatformSettingsModule } from './platform-settings/platform-settings.module';
+import { SiteModule } from './site/site.module';
 import { SalesModule } from './sales/sales.module';
 import { SubscriptionsModule } from './subscriptions/subscriptions.module';
 import { CardsModule } from './cards/cards.module';
@@ -104,6 +105,7 @@ import { createThrottlerStorage } from './common/throttler/redis-throttler.stora
     SavingsModule,
     ExpenseTrackerModule,
     PlatformSettingsModule,
+    SiteModule,
     SalesModule,
     SubscriptionsModule,
     CardsModule,

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Ic } from './Ic';
 import { CardMock, DeskPos, PhonePay, PhoneWallet } from './Mocks';
-import { formatDate, type Release } from '../lib/site-data';
+import { API_URL, formatDate, type Release } from '../lib/site-data';
 import { useSiteData } from '../lib/use-site-data';
 
 /* ------------------------------------------------------------------ Thème clair / sombre */
@@ -72,6 +72,18 @@ export function StoreBadges({ className = '' }: { className?: string }) {
   );
 }
 
+/** Compte un téléchargement (statistiques du portail) sans retarder le téléchargement lui-même. */
+function countDownload(platform: string, version?: string) {
+  if (!API_URL) return;
+  try { navigator.sendBeacon?.(`${API_URL}/site/download`, new Blob([JSON.stringify({ platform, version })], { type: 'application/json' })); } catch { /* sans importance */ }
+}
+
+/** Texte réglé depuis le portail ; tant qu'il n'est pas publié (ou sans réseau), le texte de départ s'affiche. */
+export function DynText({ field, fallback }: { field: 'heroText' | 'aboutText'; fallback: string }) {
+  const { texts } = useSiteData();
+  return <>{texts?.[field] || fallback}</>;
+}
+
 /* ------------------------------------------------------------------ Boutons de téléchargement direct (APK, .exe) */
 export function DirectDownload({ kind, light = false }: { kind: 'android' | 'windows'; light?: boolean }) {
   const { downloads } = useSiteData();
@@ -88,7 +100,7 @@ export function DirectDownload({ kind, light = false }: { kind: 'android' | 'win
   );
   return (
     <span className="relative inline-block">
-      {rel?.url ? <a href={rel.url} className={cls} download rel="noopener">{inner}</a> : <button type="button" className={cls} onClick={() => setNote(true)}>{inner}</button>}
+      {rel?.url ? <a href={rel.url} className={cls} download rel="noopener" onClick={() => countDownload(kind, rel.version)}>{inner}</a> : <button type="button" className={cls} onClick={() => setNote(true)}>{inner}</button>}
       {note && <span role="status" className="absolute left-0 top-full z-20 mt-2 w-60 rounded-lg bg-white p-2.5 text-xs font-medium text-navy shadow-pop">Le fichier sera disponible très bientôt. Vous pouvez déjà utiliser la version web.</span>}
     </span>
   );
@@ -243,3 +255,18 @@ export function Faq({ items, openFirst = true }: { items: QA[]; openFirst?: bool
 
 /* ------------------------------------------------------------------ Carte ScanLinkPay (illustration) */
 export function CardShowcase() { return <CardMock />; }
+
+/* ------------------------------------------------------------------ Pied de page : réseaux et contacts réglés dans le portail */
+export function FooterLinks() {
+  const { company, contacts } = useSiteData();
+  const nets: [string, string][] = [['Facebook', company?.facebook], ['LinkedIn', company?.linkedin], ['X', company?.x], ['Instagram', company?.instagram], ['YouTube', company?.youtube]].filter(([, u]) => !!u) as [string, string][];
+  if (!nets.length && !contacts.email && !contacts.phone && !company?.address) return null;
+  return (
+    <div className="mt-5 space-y-2 text-xs text-white/60">
+      {contacts.phone && <div>{contacts.phone}</div>}
+      {contacts.email && <div><a href={`mailto:${contacts.email}`} className="hover:text-white">{contacts.email}</a></div>}
+      {company?.address && <div>{company.address}</div>}
+      {nets.length > 0 && <ul className="flex flex-wrap gap-3 pt-1">{nets.map(([n, u]) => <li key={n}><a href={u} rel="noopener" className="font-semibold text-white/80 hover:text-white">{n}</a></li>)}</ul>}
+    </div>
+  );
+}

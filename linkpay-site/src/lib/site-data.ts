@@ -23,6 +23,8 @@ export interface SiteData {
   pricing: { enterpriseMonthly: number; enterpriseCurrency: 'USD' | 'CDF'; trialDays: number; merchantPercent: number; merchantMin: number; merchantMax: number };
   banner: { message: string; start?: string; end?: string } | null;
   services: { payments: ServiceState; topups: ServiceState; withdrawals: ServiceState };
+  texts: { heroText: string; aboutText: string };
+  company: { address: string; hours: string; facebook: string; linkedin: string; x: string; instagram: string; youtube: string };
 }
 
 export const APP_URL: string = (import.meta.env.PUBLIC_APP_URL as string) || 'https://app.scanlinkpay.com';
@@ -41,6 +43,8 @@ export const FALLBACK: SiteData = {
   pricing: { enterpriseMonthly: 25, enterpriseCurrency: 'USD', trialDays: 30, merchantPercent: 2.5, merchantMin: 0.05, merchantMax: 100 },
   banner: null,
   services: { payments: 'ok', topups: 'ok', withdrawals: 'ok' },
+  texts: { heroText: '', aboutText: '' },
+  company: { address: '', hours: '', facebook: '', linkedin: '', x: '', instagram: '', youtube: '' },
 };
 
 const CACHE_KEY = 'slp-site-data-v1';

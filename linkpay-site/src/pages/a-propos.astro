@@ -3,11 +3,12 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
+import { DynText } from '../components/Islands';
 const values = [['wallet', 'Simplicité', 'Payer, encaisser et gérer sans formation, en français, sur tous les appareils.'], ['shield', 'Sécurité', 'Un solde est la somme des écritures. Aucune sortie d’argent sans votre confirmation.'], ['wifioff', 'Fiabilité', 'Pensé pour les connexions difficiles : la caisse continue de vendre sans réseau.'], ['landmark', 'Ancrage local', 'Francs congolais, dollars, Mobile Money : conçu pour la réalité de la RDC.']];
 ---
 <Base title="À propos" description="ScanLinkPay : paiement et gestion de commerce, conçus pour la République démocratique du Congo.">
   <PageHero title="Fait en RDC, pour la RDC" subtitle="Notre mission : rendre les paiements et la gestion d’un commerce simples pour tous." />
-  <section class="py-16"><div class="wrap max-w-3xl text-center"><p class="text-lg text-muted">ScanLinkPay réunit un portefeuille en francs et en dollars, l’encaissement par QR, une caisse qui marche sans réseau, la gestion du stock et la clôture de caisse. Une seule application, pour le particulier comme pour l’entreprise.</p></div></section>
+  <section class="py-16"><div class="wrap max-w-3xl text-center"><p class="text-lg text-muted"><DynText client:load field="aboutText" fallback="ScanLinkPay réunit un portefeuille en francs et en dollars, l’encaissement par QR, une caisse qui marche sans réseau, la gestion du stock et la clôture de caisse. Une seule application, pour le particulier comme pour l’entreprise." /></p></div></section>
   <section class="bg-soft py-16"><div class="wrap"><ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{values.map(([i, t, d]) => <li class="card reveal"><span class="grid h-10 w-10 place-items-center rounded-xl bg-soft text-brand dark:text-sky"><Icon name={i} size={18} /></span><h2 class="mt-4 text-sm font-bold">{t}</h2><p class="mt-1.5 text-xs text-muted">{d}</p></li>)}</ul></div></section>
   <CtaBand />
 </Base>

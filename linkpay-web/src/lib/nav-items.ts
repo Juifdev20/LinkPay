@@ -1,5 +1,5 @@
 import { isSupermarket } from '@/lib/sectors';
-import { ArrowLeftRight, LayoutDashboard, QrCode, Receipt, Wallet, Users, UserCog, ShieldCheck, Settings, Percent, Building2, UsersRound, RefreshCcw, PiggyBank, Bell, Boxes, ShoppingCart, BarChart3, History, ClipboardList, ScrollText, Store, SlidersHorizontal, ShieldAlert, Sparkles, CreditCard, ScanLine, ArrowUpFromLine, FileBarChart, Truck, CloudUpload, Landmark, PackageSearch, Handshake, Vault, FileCheck2, type LucideIcon } from 'lucide-react';
+import { ArrowLeftRight, LayoutDashboard, QrCode, Receipt, Wallet, Users, UserCog, ShieldCheck, Settings, Percent, Building2, UsersRound, RefreshCcw, PiggyBank, Bell, Boxes, ShoppingCart, BarChart3, History, ClipboardList, ScrollText, Store, SlidersHorizontal, ShieldAlert, Sparkles, CreditCard, ScanLine, ArrowUpFromLine, FileBarChart, Truck, CloudUpload, Landmark, PackageSearch, Handshake, Vault, FileCheck2, Globe, type LucideIcon } from 'lucide-react';
 
 import { FEATURES } from '@/lib/features';
 import { ALL_ROLES, STAFF_ROLES, PERSONAL_ROLES, rolesFor } from '@/lib/permissions';
@@ -130,6 +130,8 @@ export const navItems: NavItem[] = [
   { to: '/dashboard/admin/users', label: 'Utilisateurs', icon: UserCog, roles: ['super_admin'], section: 'admin' },
   { to: '/dashboard/admin/subscriptions', label: 'Abonnements', icon: Sparkles, roles: ['super_admin'], section: 'admin' },
   { to: '/dashboard/admin/commissions', label: 'Commissions', icon: Percent, roles: ['super_admin'], section: 'admin' },
+  // Tout ce que le site public affiche (liens et versions à télécharger, disponibilités, bandeau, FAQ, messages).
+  { to: '/dashboard/admin/site-web', label: 'Site web', icon: Globe, roles: ['super_admin'], section: 'admin' },
   { to: '/dashboard/admin/wallet-limits', label: 'Frais et limites', icon: SlidersHorizontal, roles: ['super_admin'], section: 'admin' },
   // Rates, limits and gains of the exchange (super admin); accounts to validate (admins too).
   { to: '/dashboard/admin/exchange', label: "Bureau d'échange", icon: ArrowLeftRight, roles: ['admin', 'super_admin'], section: 'admin' },
@@ -226,6 +228,7 @@ const ADMIN_HUBS: { label: string; icon: LucideIcon; section: NavSection; pages:
       { to: '/dashboard/admin/app-security', tab: "Sécurité de l'application" },
     ],
   },
+  { label: 'Site web', icon: Globe, section: 'admin', pages: [{ to: '/dashboard/admin/site-web', tab: 'Site web' }] },
   {
     label: 'Mon compte', icon: Wallet, section: 'account',
     pages: [

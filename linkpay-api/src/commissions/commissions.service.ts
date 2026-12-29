@@ -21,7 +21,7 @@ export class CommissionsService {
   async calculateFees(
     amountCents: number,
     currency: string,
-    merchantId: string,
+    merchantId: string | null,
     commissionModel: string,
   ): Promise<CommissionResult> {
     const rule = await this.getActiveRule(merchantId, currency);
@@ -64,7 +64,7 @@ export class CommissionsService {
   async calculateFeesPreview(
     amountCents: number,
     currency: string,
-    merchantId: string,
+    merchantId: string | null,
     commissionModel: string,
   ): Promise<CommissionResult> {
     return this.calculateFees(amountCents, currency, merchantId, commissionModel);
@@ -97,12 +97,11 @@ export class CommissionsService {
     return 0;
   }
 
-  private async getActiveRule(merchantId: string, currency: string): Promise<any> {
-    const { data: merchant } = await this.supabaseService.getClient()
-      .from('merchants')
-      .select('commission_rule_id')
-      .eq('id', merchantId)
-      .single();
+  /** `merchantId` null = la règle générale (celle que montre le simulateur de frais du site public). */
+  private async getActiveRule(merchantId: string | null, currency: string): Promise<any> {
+    const { data: merchant } = merchantId
+      ? await this.supabaseService.getClient().from('merchants').select('commission_rule_id').eq('id', merchantId).single()
+      : { data: null as any };
 
     if (merchant?.commission_rule_id) {
       const { data: rule } = await this.supabaseService.getClient()
