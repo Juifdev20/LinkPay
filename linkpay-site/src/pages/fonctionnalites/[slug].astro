@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import FeatureList from '../../components/FeatureList.astro';
+import Icon from '../../components/Icon.astro';
+import { PhoneWallet, PhonePay, DeskPos, CardMock } from '../../components/Mocks';
+import { FAMILIES } from '../../lib/content';
+export function getStaticPaths() { return FAMILIES.map((f) => ({ params: { slug: f.slug }, props: { f } })); }
+const { f } = Astro.props;
+const others = FAMILIES.filter((x) => x.slug !== f.slug).slice(0, 4);
+const mock = { portefeuille: 'wallet', paiements: 'pay', 'caisse-pos': 'pos', stock: 'pos', 'caisse-de-station': 'pos', rapports: 'pos', equipe: 'pos', carte: 'card' }[f.slug];
+---
+<Base title={f.title} description={`${f.tagline} ${f.intro}`} path={`/fonctionnalites/${f.slug}`}>
+  <PageHero title={f.title} subtitle={f.tagline} crumb={[['/fonctionnalites', 'Fonctionnalités']]} />
+  <section class="py-16"><div class="wrap grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
+    <div><div class="eyebrow">Pour {f.audience.toLowerCase()}</div><h2 class="h2">{f.tagline}</h2><p class="lead">{f.intro}</p></div>
+    <div class="rounded-[2rem] bg-soft p-6 md:p-8">
+      {mock === 'wallet' && <PhoneWallet />}{mock === 'pay' && <PhonePay />}{mock === 'pos' && <DeskPos compact />}{mock === 'card' && <CardMock className="mx-auto" />}
+    </div>
+  </div></section>
+  <section class="bg-soft py-16"><div class="wrap"><h2 class="mb-8 text-center text-2xl font-extrabold">Ce que vous pouvez faire</h2><FeatureList points={f.points} /></div></section>
+  <section class="py-16"><div class="wrap"><h2 class="mb-6 text-xl font-extrabold">Autres fonctionnalités</h2>
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{others.map((o) => <li><a href={`/fonctionnalites/${o.slug}`} class="card flex items-center gap-3 !p-4 transition hover:border-brand"><span class="grid h-10 w-10 place-items-center rounded-xl bg-soft text-brand dark:text-sky"><Icon name={o.icon} size={17} /></span><span class="text-sm font-bold">{o.title}</span></a></li>)}</ul></div></section>
+  <CtaBand />
+</Base>

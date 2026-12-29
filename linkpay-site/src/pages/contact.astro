@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { ContactForm } from '../components/Forms';
+---
+<Base title="Contact" description="Contactez l’équipe ScanLinkPay ou demandez une démonstration pour votre entreprise.">
+  <PageHero title="Parlons de votre projet" subtitle="Une question, une démonstration pour votre entreprise : nous répondons sous 24 h ouvrées." />
+  <section class="py-16"><div class="wrap"><ContactForm client:load /></div></section>
+</Base>

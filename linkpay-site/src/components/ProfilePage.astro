@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from './PageHero.astro';
+import CtaBand from './CtaBand.astro';
+import FeatureList from './FeatureList.astro';
+import Icon from './Icon.astro';
+import { FAMILY_BY_SLUG } from '../lib/content';
+interface Props { title: string; subtitle: string; path: string; intro: string; points: { t: string; d: string; soon?: boolean }[]; families: string[] }
+const { title, subtitle, path, intro, points, families } = Astro.props;
+---
+<Base title={title} description={subtitle} path={path}>
+  <PageHero title={title} subtitle={subtitle} />
+  <section class="py-16"><div class="wrap"><p class="mx-auto max-w-2xl text-center text-lg text-muted">{intro}</p></div></section>
+  <section class="bg-soft py-16"><div class="wrap"><FeatureList points={points} /></div></section>
+  <section class="py-16"><div class="wrap"><h2 class="mb-6 text-center text-2xl font-extrabold">Pour aller plus loin</h2>
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{families.map((s) => { const f = FAMILY_BY_SLUG[s]; return <li><a href={`/fonctionnalites/${f.slug}`} class="card flex h-full items-center gap-3 !p-4 transition hover:border-brand"><span class="grid h-10 w-10 place-items-center rounded-xl bg-soft text-brand dark:text-sky"><Icon name={f.icon} size={17} /></span><span><span class="block text-sm font-bold">{f.title}</span><span class="block text-[11px] text-muted">{f.tagline}</span></span></a></li>; })}</ul></div></section>
+  <CtaBand />
+</Base>

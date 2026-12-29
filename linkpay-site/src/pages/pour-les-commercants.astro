@@ -1,0 +1,15 @@
+---
+import ProfilePage from '../components/ProfilePage.astro';
+---
+<ProfilePage title="Pour les commerçants" subtitle="Encaissez par QR et par lien, suivez vos ventes." path="/pour-les-commercants"
+  intro="Un QR sur votre comptoir, un lien dans un message : vos clients paient, vous êtes réglé, tout est tracé."
+  families={['paiements', 'caisse-pos', 'equipe']}
+  points={[
+    { t: 'QR statique et dynamique', d: 'Un QR fixe pour le comptoir, un QR par vente.' },
+    { t: 'Demandes de paiement', d: 'Par lien et par QR, avec suivi du statut.' },
+    { t: 'Carte ScanLinkPay', d: 'Le client présente sa carte, vous scannez, il confirme avec son PIN.' },
+    { t: 'Commission au choix', d: 'Payée par vous, par le client ou partagée.' },
+    { t: 'Tableau de bord', d: 'Transactions, règlements et remboursements.' },
+    { t: 'Caissiers invités', d: 'Vos employés encaissent sans accéder au reste.' },
+    { t: 'API d’intégration', d: 'Intégrez le paiement ScanLinkPay à votre application.' },
+  ]} />

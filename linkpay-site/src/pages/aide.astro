@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { HelpCenter } from '../components/Forms';
+---
+<Base title="Aide et questions" description="Questions fréquentes sur ScanLinkPay : particuliers, commerçants, entreprises, installation.">
+  <PageHero title="Comment pouvons-nous vous aider ?" subtitle="Cherchez une réponse, ou choisissez votre profil." />
+  <section class="py-16"><div class="wrap"><HelpCenter client:load /><p class="mt-12 text-center text-sm text-muted">Vous ne trouvez pas ? <a href="/contact" class="font-bold text-brand underline dark:text-sky">Écrivez-nous</a>.</p></div></section>
+</Base>

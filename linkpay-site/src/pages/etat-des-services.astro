@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { ServiceStatus } from '../components/Forms';
+---
+<Base title="État des services" description="Les paiements, les recharges et les retraits ScanLinkPay fonctionnent-ils ? Consultez l’état en direct.">
+  <PageHero title="État des services" subtitle="Les paiements, les recharges et les retraits fonctionnent-ils ?" />
+  <section class="py-16"><div class="wrap"><ServiceStatus client:load /></div></section>
+</Base>

@@ -1,0 +1,17 @@
+---
+import ProfilePage from '../components/ProfilePage.astro';
+---
+<ProfilePage title="Pour les particuliers" subtitle="Votre argent dans la poche, en francs et en dollars." path="/pour-les-particuliers"
+  intro="Rechargez, envoyez, payez et retirez en toute simplicité, avec votre numéro ScanLinkPay personnel et la sécurité d'un PIN à chaque étape."
+  families={['portefeuille', 'paiements', 'carte']}
+  points={[
+    { t: 'Recharger', d: 'Par Mobile Money : M-Pesa, Orange, Airtel, Africell.' },
+    { t: 'Recharger par carte bancaire', d: 'Visa, Mastercard, Amex et Diners.', soon: true },
+    { t: 'Envoyer et recevoir', d: 'Par numéro ScanLinkPay ou par QR.' },
+    { t: 'Payer', d: 'En scannant un QR, par numéro ou par lien de facture.' },
+    { t: 'Retirer', d: 'Vers Mobile Money ou vers une banque.' },
+    { t: 'Carte ScanLinkPay', d: 'Votre QR sur une carte, confirmée par votre PIN.' },
+    { t: 'Mes dépenses', d: 'Un carnet de dépenses, avec export PDF en mode Pro.' },
+    { t: 'Historique et notifications', d: 'Chaque mouvement est tracé, recherche incluse.' },
+    { t: 'Bureau d’échange CDF ↔ USD', d: 'Changer vos monnaies depuis l’application.', soon: true },
+  ]} />

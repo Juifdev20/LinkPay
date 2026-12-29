@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { CardMock } from '../components/Mocks';
+import { FAMILY_BY_SLUG } from '../lib/content';
+import FeatureList from '../components/FeatureList.astro';
+const f = FAMILY_BY_SLUG.carte;
+---
+<Base title="Carte ScanLinkPay" description="Votre QR sur une carte : présentez-la, le commerçant scanne, vous confirmez avec votre PIN.">
+  <PageHero title="Votre QR sur une carte" subtitle="Présentez la carte, le commerçant scanne, vous confirmez avec votre PIN." />
+  <section class="py-16"><div class="wrap grid items-center gap-10 lg:grid-cols-2">
+    <div class="rounded-[2rem] bg-gradient-to-br from-[#0f24c9] to-[#1230f8] p-6 md:p-10"><CardMock className="mx-auto" /></div>
+    <div><div class="eyebrow">Carte ScanLinkPay</div><h2 class="h2">Pas besoin de téléphone chargé ni de réseau fort</h2><p class="lead">{f.intro}</p>
+      <ul class="check mt-6 space-y-2.5"><li>Un paiement confirmé par votre code PIN.</li><li>Une carte pour chaque portefeuille.</li><li>Blocage immédiat en cas de perte.</li></ul></div>
+  </div></section>
+  <section class="bg-soft py-16"><div class="wrap"><FeatureList points={f.points} /></div></section>
+  <CtaBand />
+</Base>

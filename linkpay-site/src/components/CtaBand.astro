@@ -1,0 +1,15 @@
+---
+import { APP_URL } from '../lib/site-data';
+interface Props { title?: string; text?: string }
+const { title = 'Prêt à simplifier vos paiements ?', text = 'Créez votre compte en quelques minutes, ou téléchargez l’application pour votre téléphone et votre ordinateur.' } = Astro.props;
+---
+<section class="py-16">
+  <div class="wrap">
+    <div class="relative overflow-hidden rounded-[2rem] bg-brand-gradient px-6 py-12 text-center text-white md:px-12">
+      <div class="absolute -left-10 -top-10 h-52 w-52 rounded-full border-[22px] border-white/15" aria-hidden="true"></div>
+      <h2 class="relative text-2xl font-extrabold md:text-4xl">{title}</h2>
+      <p class="relative mx-auto mt-3 max-w-md text-sm text-white/80">{text}</p>
+      <div class="relative mt-7 flex flex-col justify-center gap-3 sm:flex-row"><a href={`${APP_URL}/register`} class="btn btn-white">Créer un compte</a><a href="/telecharger" class="btn btn-ghost">Télécharger l’application</a></div>
+    </div>
+  </div>
+</section>

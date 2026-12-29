@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { APP_URL } from '../lib/site-data';
+---
+<Base title="Mentions légales" description="Mentions légales de ScanLinkPay.">
+  <PageHero title="Mentions légales" />
+  <section class="py-16"><div class="wrap max-w-2xl">
+    <p class="card text-sm text-muted">Ce document est en cours de rédaction et de validation juridique. Il sera publié ici dès qu'il sera validé par la direction (cahier des charges, §13). En attendant, consultez la <a class="font-bold text-brand underline dark:text-sky" href={`${APP_URL}/confidentialite`}>politique de confidentialité</a> et la procédure de <a class="font-bold text-brand underline dark:text-sky" href={`${APP_URL}/supprimer-mon-compte`}>suppression de compte</a>.</p>
+  </div></section>
+</Base>

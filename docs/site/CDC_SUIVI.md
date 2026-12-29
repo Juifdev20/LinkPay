@@ -8,9 +8,10 @@ Légende : [x] fait · [ ] reste. Mis à jour à chaque lot poussé sur `site_sc
 - [x] Barre fixe, menu burger, bouton Télécharger, pied de page, bandeau d'information, service worker
 
 ## Lot B — téléchargement, tarifs, contenu
-- [ ] Télécharger (3 onglets, badges « Bientôt », APK/.exe, bloc iPhone/Mac)
-- [ ] Tarifs + simulateur de frais
-- [ ] Pages : Fonctionnalités, Particuliers, Commerçants, Entreprises, Secteurs, Sécurité, Carte, Partenaires/API, Aide/FAQ, État des services, À propos, Contact, légales
+- [x] Télécharger (3 onglets, badges « Bientôt », APK/.exe, détection d'appareil, bloc iPhone/Mac)
+- [x] Tarifs + simulateur de frais (appelle `/site/fees-preview` ; estimation de secours tant que l'API n'existe pas : lot C)
+- [x] Pages : Fonctionnalités (8 familles), Particuliers, Commerçants, Entreprises, Secteurs (2), Sécurité, Carte, Partenaires/API, Aide/FAQ (recherche), État des services, À propos, Contact + démo (hors ligne : message gardé), Conditions et Mentions légales (en attente des textes validés), 404
+- [ ] À fournir : textes légaux validés, contacts, liens de téléchargement, URL de l'application (CDC §13)
 
 ## Lot C — API publique et Super Admin « Site web » (§14)
 - [ ] Migration 098 + API publique + routes super admin + écran SiteWeb

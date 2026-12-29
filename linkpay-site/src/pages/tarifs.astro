@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { PricingPlans, FeesSimulator } from '../components/Forms';
+import { Faq } from '../components/Islands';
+const faq = [
+  { q: 'Mes francs et mes dollars sont-ils mélangés ?', a: 'Jamais. Vous avez un portefeuille en CDF et un en USD, séparés. Tout se fait dans la devise choisie.' },
+  { q: 'La caisse marche-t-elle sans internet ?', a: 'Oui pour les ventes en espèces. Elles se synchronisent toutes seules au retour du réseau.' },
+  { q: 'Sur quels appareils puis-je l’utiliser ?', a: 'Sur Android, Windows et dans le navigateur, y compris sur iPhone et Mac.' },
+  { q: 'Y a-t-il des frais ?', a: 'Ils sont affichés avant chaque opération. Les tarifs ci-dessus sont ceux en vigueur.' },
+];
+---
+<Base title="Tarifs" description="Des tarifs simples et clairs : compte gratuit, commission à l’encaissement pour les commerçants, abonnement unique pour les entreprises.">
+  <PageHero title="Des tarifs simples et clairs" subtitle="Les frais sont affichés avant chaque opération. Pas de mauvaise surprise." />
+  <section class="bg-soft py-16">
+    <div class="wrap"><PricingPlans client:load /><p class="mt-6 text-center text-xs text-muted">Les prix affichés sont ceux réglés dans le portail ScanLinkPay et se mettent à jour automatiquement.</p></div>
+  </section>
+  <section class="py-16"><div class="wrap"><FeesSimulator client:load /></div></section>
+  <section class="bg-soft py-16"><div class="wrap"><div class="text-center"><div class="eyebrow">Questions</div><h2 class="h2">Sur les frais</h2></div><Faq client:visible items={faq} openFirst={false} /></div></section>
+  <CtaBand />
+</Base>

@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import FeatureList from '../components/FeatureList.astro';
+---
+<Base title="Partenaires et API" description="Intégrez le paiement ScanLinkPay à votre application ou à votre site : lien de paiement, paiement par numéro, aperçu des frais.">
+  <PageHero title="Intégrez le paiement ScanLinkPay" subtitle="Pour les sites de réservation, les applications d’abonnement et les plateformes de commerce." />
+  <section class="py-16"><div class="wrap"><FeatureList points={[
+    { t: 'Paiement par lien', d: 'Créez une demande de paiement et envoyez le lien à votre client.' },
+    { t: 'Paiement par numéro', d: 'Le payeur choisit le montant et paie un numéro ScanLinkPay.' },
+    { t: 'Aperçu des frais', d: 'Montrez au payeur ce qui sera facturé avant de créer quoi que ce soit.' },
+    { t: 'Confirmation vérifiée', d: 'Le statut d’un paiement est toujours relu à la source avant d’être cru.' },
+    { t: 'Exemple : HotelSaver', d: 'Premier partenaire intégré : réservation d’hôtel avec paiement ScanLinkPay.' },
+    { t: 'Accompagnement', d: 'Notre équipe vous aide à intégrer et à tester.' },
+  ]} /></div></section>
+  <section class="bg-soft py-16"><div class="wrap text-center"><h2 class="h2">Un projet d’intégration ?</h2><p class="lead mx-auto max-w-xl">Parlez-nous de votre application, nous vous répondons sous 24 h ouvrées.</p><a href="/contact" class="btn btn-primary mt-6">Contacter l’équipe partenaires</a></div></section>
+</Base>

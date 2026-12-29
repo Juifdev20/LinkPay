@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { DeskPos } from '../../components/Mocks';
+import { SECTORS } from '../../lib/content';
+export function getStaticPaths() { return SECTORS.map((s) => ({ params: { slug: s.slug }, props: { s } })); }
+const { s } = Astro.props;
+---
+<Base title={s.title} description={s.tagline} path={`/secteurs/${s.slug}`}>
+  <PageHero title={s.title} subtitle={s.tagline} crumb={[['/secteurs', 'Secteurs']]} />
+  <section class="py-16"><div class="wrap grid items-center gap-10 lg:grid-cols-2">
+    <div><h2 class="h2">Ce que vous obtenez</h2><ul class="check mt-6 space-y-3">{s.points.map((p) => <li>{p}</li>)}</ul>{s.note && <p class="mt-6 rounded-xl bg-amber-50 p-3 text-xs text-amber-900">{s.note}</p>}</div>
+    <div class="rounded-[2rem] bg-soft p-6 md:p-8"><DeskPos compact /></div>
+  </div></section>
+  <CtaBand />
+</Base>

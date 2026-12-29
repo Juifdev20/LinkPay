@@ -1,0 +1,17 @@
+---
+import ProfilePage from '../components/ProfilePage.astro';
+---
+<ProfilePage title="Pour les entreprises" subtitle="Caisse, stock, équipe et rapports, sur plusieurs stations." path="/pour-les-entreprises"
+  intro="Une seule application pour vendre, suivre le stock, fermer la caisse chaque soir et décider avec des rapports clairs."
+  families={['caisse-pos', 'stock', 'caisse-de-station', 'rapports']}
+  points={[
+    { t: 'Inscription guidée', d: 'Vérification de l’entreprise (KYB) et choix du secteur.' },
+    { t: 'Multi-stations', d: 'Un sélecteur de station et un numéro ScanLinkPay pour l’entreprise.' },
+    { t: 'Caisse POS', d: 'Tickets, TVA, paiement mixte, ventes sans réseau.' },
+    { t: 'Stock et inventaire', d: 'Codes-barres, alertes, inventaire par rayon.' },
+    { t: 'Caisse de station', d: 'Clôture quotidienne, livre de caisse, classeurs annuels.' },
+    { t: 'Rapports', d: 'Par jour, semaine, mois, année et par vendeur, avec les marges.' },
+    { t: 'Équipe et rôles', d: 'Patron, gérant, magasinier, comptable, vendeur.' },
+    { t: 'Abonnement unique', d: 'Tout inclus, payé depuis le portefeuille, avec essai gratuit.' },
+    { t: 'Réseau de fournisseurs', d: 'Espace fournisseur et commandes entre entreprises.' },
+  ]} />

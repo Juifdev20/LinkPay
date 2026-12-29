@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { FAMILIES } from '../../lib/content';
+---
+<Base title="Fonctionnalités" description="Portefeuille, paiements, caisse POS, stock, caisse de station, rapports, équipe et carte : toutes les fonctionnalités de ScanLinkPay.">
+  <PageHero title="Tout pour payer, encaisser et gérer" subtitle="De l’achat du quotidien à la gestion de plusieurs stations." />
+  <section class="py-16"><div class="wrap">
+    <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {FAMILIES.map((f) => (
+        <li><a href={`/fonctionnalites/${f.slug}`} class="card reveal group block h-full transition hover:-translate-y-1 hover:border-brand">
+          <span class="grid h-11 w-11 place-items-center rounded-xl bg-soft text-brand dark:text-sky"><Icon name={f.icon} size={19} /></span>
+          <h2 class="mt-4 text-base font-bold">{f.title}</h2>
+          <p class="mt-1.5 text-xs text-muted">{f.tagline}</p>
+          <span class="mt-4 inline-flex items-center gap-1 text-xs font-bold text-brand dark:text-sky">En savoir plus <Icon name="arrow" size={13} /></span>
+        </a></li>
+      ))}
+    </ul>
+  </div></section>
+  <CtaBand />
+</Base>

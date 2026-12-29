@@ -1,0 +1,16 @@
+---
+interface Props { title: string; subtitle?: string; crumb?: [string, string][] }
+const { title, subtitle, crumb = [] } = Astro.props;
+---
+<section class="hero text-white">
+  <div class="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-white/10" aria-hidden="true"></div>
+  <div class="wrap relative py-14 text-center md:py-20">
+    <nav aria-label="Fil d’Ariane" class="text-[11px] text-white/70">
+      <a href="/" class="hover:text-white">Accueil</a>
+      {crumb.map(([href, label]) => (<> <span aria-hidden="true">›</span> <a href={href} class="hover:text-white">{label}</a></>))}
+      <span aria-hidden="true"> ›</span> <span class="text-white">{title}</span>
+    </nav>
+    <h1 class="mx-auto mt-4 max-w-3xl text-3xl font-extrabold leading-tight tracking-tight md:text-5xl">{title}</h1>
+    {subtitle && <p class="mx-auto mt-4 max-w-xl text-sm text-white/80 md:text-base">{subtitle}</p>}
+  </div>
+</section>

@@ -1,0 +1,14 @@
+---
+import Icon from './Icon.astro';
+interface Props { points: { t: string; d: string; soon?: boolean }[] }
+const { points } = Astro.props;
+---
+<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  {points.map((p) => (
+    <li class="card reveal !p-5">
+      <span class="grid h-9 w-9 place-items-center rounded-xl bg-soft text-brand dark:text-sky"><Icon name={p.soon ? 'clock' : 'check'} size={16} /></span>
+      <h3 class="mt-3 flex flex-wrap items-center gap-2 text-sm font-bold">{p.t}{p.soon && <span class="soon-amber">Bientôt</span>}</h3>
+      <p class="mt-1.5 text-xs leading-relaxed text-muted">{p.d}</p>
+    </li>
+  ))}
+</ul>
