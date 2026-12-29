@@ -56,5 +56,5 @@ body { background: var(--page); color: rgb(var(--ink)); font-family: Poppins, ui
 .no-js .reveal { opacity: 1; transform: none; }
 
 .hero { background: linear-gradient(135deg, #0a1270 0%, #0f24c9 60%, #1230f8 100%); position: relative; overflow: hidden; }
-.hero-notes { position: absolute; inset: 0; background: url('/img/billets.webp') right 8% top 30px / 420px auto no-repeat; opacity: .13; mix-blend-mode: luminosity; filter: blur(.6px); pointer-events: none; transform: rotate(8deg); }
-@media (max-width: 759px) { .hero-notes { background-position: right -60px bottom 10px; background-size: 340px auto; opacity: .1; } }
+.hero-notes { position: absolute; inset: 0; background: url('/img/billets.webp') right 9% top -20px / 400px auto no-repeat, url('/img/billets.webp') right 3% bottom -200px / 340px auto no-repeat; opacity: .24; pointer-events: none; }
+@media (max-width: 759px) { .hero-notes { background: url('/img/billets.webp') right -90px bottom -40px / 360px auto no-repeat; opacity: .32; } }

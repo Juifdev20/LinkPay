@@ -1,4 +1,4 @@
-# Suivi du site ScanLinkPay (à comparer au CDC, `CDC_Site_ScanLinkPay.md`)
+# Suivi du site ScanLinkPay (à comparer au CDC, `Cahier_des_charges_Site_ScanLinkPay.pdf` (résumé texte : `CDC_RESUME_TEXTE.md`))
 
 Légende : [x] fait · [ ] reste. Mis à jour à chaque lot poussé sur `site_scanlinkpay`.
 

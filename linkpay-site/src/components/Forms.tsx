@@ -90,7 +90,7 @@ export function FeesSimulator() {
   return (
     <div className="mx-auto grid max-w-4xl overflow-hidden rounded-3xl border border-line bg-surface shadow-card md:grid-cols-2">
       <div className="p-6 md:p-8">
-        <h3 className="text-lg font-extrabold">Simulateur de frais</h3>
+        <h2 className="text-lg font-extrabold">Simulateur de frais</h2>
         <p className="mt-1 text-xs text-muted">Calculez les frais et ce que le commerçant reçoit.</p>
         <label className="mt-5 block text-[11px] font-bold text-muted" htmlFor="sim-amount">Montant</label>
         <div className="mt-1 flex items-center rounded-xl border border-line bg-soft px-4">

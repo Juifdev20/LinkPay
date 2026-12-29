@@ -1,9 +1,8 @@
-# Cahier des charges — Site web officiel ScanLinkPay (version 1.0 à jour, décembre 2026)
+# Résumé texte du cahier des charges du site ScanLinkPay (version 1.0, décembre 2026)
 
-> Source de vérité du site. Transcription fidèle de la version PDF à jour (29 pages) envoyée par le patron le 29/12/2026.
-> Le fichier PDF d'origine n'était pas sur le disque : le déposer ici sous `docs/site/CDC_Site_ScanLinkPay.pdf`.
-> Les maquettes sont dans `docs/site/maquettes/` (accueil ordinateur et mobile, billets).
-> Suivi d'avancement : `docs/site/CDC_SUIVI.md`.
+> **La référence est le PDF officiel** : `docs/site/Cahier_des_charges_Site_ScanLinkPay.pdf` (29 pages, avec maquettes).
+> Ce fichier n'en est qu'un résumé texte condensé, pratique pour chercher une règle ; en cas de différence, le PDF fait foi.
+> Maquettes : `docs/site/maquettes/`. Suivi d'avancement : `docs/site/CDC_SUIVI.md`.
 
 ## 1. Contexte et objectifs
 ScanLinkPay : paiement et gestion de commerce pour la RDC. Portefeuille CDF et USD (jamais mélangés), encaissement par QR, caisse POS, stock, caisse de station, tableaux de bord entreprise. Existe en PWA, Android, Windows.

@@ -136,6 +136,7 @@ function Steps({ items }: { items: [string, string][] }) {
 export function DownloadTabs({ initial = 'mobile', page = false }: { initial?: Tab; page?: boolean }) {
   const [tab, setTab] = useState<Tab>(initial);
   const data = useSiteData();
+  const H = (page ? 'h2' : 'h3') as 'h2' | 'h3';
   const tabs: [Tab, string, string][] = [['mobile', 'Mobile', 'smartphone'], ['desktop', 'Ordinateur', 'monitor'], ['web', 'Web', 'globe']];
   useEffect(() => {
     // Détection de l'appareil : le bon onglet s'ouvre tout seul sur la page Télécharger.
@@ -157,7 +158,7 @@ export function DownloadTabs({ initial = 'mobile', page = false }: { initial?: T
       <div role="tabpanel" className="mt-6 grid items-center gap-8 md:grid-cols-2">
         {tab === 'mobile' && (<>
           <div>
-            <h3 className="text-2xl font-extrabold text-ink">ScanLinkPay sur votre téléphone</h3>
+            <H className="text-2xl font-extrabold text-ink">ScanLinkPay sur votre téléphone</H>
             <p className="mt-2 text-sm text-muted">Payez, encaissez et ouvrez votre caisse de n'importe où. L'application Android est légère et fonctionne même quand le réseau est lent.</p>
             <StoreBadges className="mt-4" />
             <div className="mt-4 text-[10px] font-bold uppercase tracking-wider text-muted">Ou en téléchargement direct</div>
@@ -169,7 +170,7 @@ export function DownloadTabs({ initial = 'mobile', page = false }: { initial?: T
         </>)}
         {tab === 'desktop' && (<>
           <div>
-            <h3 className="text-2xl font-extrabold text-ink">ScanLinkPay sur Windows</h3>
+            <H className="text-2xl font-extrabold text-ink">ScanLinkPay sur Windows</H>
             <p className="mt-2 text-sm text-muted">L'application de bureau pour la caisse : impression directe sur les imprimantes de tickets, lecteur de codes-barres USB et ventes en espèces sans réseau.</p>
             <StoreBadges className="mt-4" />
             <div className="mt-4 text-[10px] font-bold uppercase tracking-wider text-muted">Ou en téléchargement direct</div>
@@ -181,7 +182,7 @@ export function DownloadTabs({ initial = 'mobile', page = false }: { initial?: T
         </>)}
         {tab === 'web' && (<>
           <div>
-            <h3 className="text-2xl font-extrabold text-ink">ScanLinkPay dans votre navigateur</h3>
+            <H className="text-2xl font-extrabold text-ink">ScanLinkPay dans votre navigateur</H>
             <p className="mt-2 text-sm text-muted">Rien à télécharger : ouvrez l'application web, connectez-vous, et installez-la comme une application sur n'importe quel appareil, y compris iPhone et Mac.</p>
             <a href={data.appUrl} className="btn btn-primary mt-5" rel="noopener">Ouvrir l'application web <Ic name="arrow" size={15} /></a>
             <Steps items={[['iPhone (Safari) :', 'touchez « Partager », puis « Sur l\'écran d\'accueil ».'], ['Android (Chrome) :', 'menu ⋮, puis « Installer l\'application ».'], ['Ordinateur :', "cliquez sur l'icône « Installer » dans la barre d'adresse."]]} />

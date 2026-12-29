@@ -60,7 +60,7 @@ const security = [
       <div class="relative mx-auto h-[440px] w-full max-w-[560px] md:h-[470px]">
         <div class="absolute left-0 top-0 z-10 hidden items-center gap-2 rounded-xl bg-white px-3 py-2 text-navy shadow-pop sm:flex"><span class="grid h-7 w-7 place-items-center rounded-lg bg-[#eef1ff] text-brand"><Icon name="qr" size={14} /></span><span class="text-[10px] leading-tight"><b class="block text-xs">Paiement reçu</b>12,00 $ · Boutique Mwangaza</span></div>
         <div class="absolute right-0 top-10 w-[88%]"><DeskPos className="!rounded-2xl" /></div>
-        <div class="absolute bottom-0 left-0 z-[5] w-[190px] sm:w-[230px]"><PhoneWallet className="!w-full" /></div>
+        <div class="absolute bottom-0 left-0 z-[5] w-[190px] rotate-[3deg] sm:w-[250px]"><PhoneWallet className="!w-full" /></div>
         <div class="absolute bottom-12 right-0 z-10 hidden items-center gap-2 rounded-xl bg-white px-3 py-2 text-navy shadow-pop sm:flex"><span class="grid h-7 w-7 place-items-center rounded-full bg-emerald-100 text-emerald-600"><Icon name="check" size={14} /></span><span class="text-[10px] leading-tight"><b class="block text-xs">Synchronisé</b>3 ventes envoyées</span></div>
       </div>
     </div>
@@ -82,7 +82,7 @@ const security = [
   </section>
 
   <!-- 4. Pour qui -->
-  <section class="bg-soft py-20">
+  <section class="bg-soft py-24 md:py-28">
     <div class="wrap">
       <div class="text-center"><div class="eyebrow">Pour qui</div><h2 class="h2">Une application, tous les profils</h2><p class="lead mx-auto">Chacun voit seulement ce qui le concerne.</p></div>
       <ForWho client:visible />
@@ -107,7 +107,7 @@ const security = [
   </section>
 
   <!-- 6. Caisse hors réseau -->
-  <section class="bg-soft py-20">
+  <section class="bg-soft py-24 md:py-28">
     <div class="wrap grid items-center gap-10 lg:grid-cols-[1fr_1.15fr]">
       <div>
         <div class="eyebrow">Caisse POS</div>
@@ -141,7 +141,7 @@ const security = [
   </section>
 
   <!-- 8. Trois étapes -->
-  <section class="bg-soft py-20">
+  <section class="bg-soft py-24 md:py-28">
     <div class="wrap">
       <div class="text-center"><div class="eyebrow">Comment ça marche</div><h2 class="h2">Prêt en trois étapes</h2></div>
       <ol class="mt-12 grid gap-4 md:grid-cols-3">
@@ -153,7 +153,7 @@ const security = [
   </section>
 
   <!-- 9. Sécurité -->
-  <section class="dark-sec relative overflow-hidden bg-[#0a1270] py-20 text-white">
+  <section class="dark-sec relative overflow-hidden bg-[#0a1270] py-24 md:py-28 text-white">
     <div class="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-brand/40" aria-hidden="true"></div>
     <div class="wrap relative">
       <div class="eyebrow !text-sky">Sécurité</div>
@@ -176,7 +176,7 @@ const security = [
   </section>
 
   <!-- 11. FAQ -->
-  <section class="bg-soft py-20">
+  <section class="bg-soft py-24 md:py-28">
     <div class="wrap"><div class="text-center"><div class="eyebrow">Questions fréquentes</div><h2 class="h2">Vous avez des questions ?</h2></div><Faq client:visible items={HOME_FAQ} /></div>
   </section>
 

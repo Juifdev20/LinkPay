@@ -6,7 +6,7 @@ Journal des décisions non triviales, les plus récentes en haut. À lire avant 
 
 ## 29/12/2026 — Site vitrine ScanLinkPay (branche `site_scanlinkpay`, dossier `linkpay-site`)
 
-- Source de vérité : `docs/site/CDC_Site_ScanLinkPay.md` (cahier des charges à jour) ; avancement : `docs/site/CDC_SUIVI.md`. Maquettes : `docs/site/maquettes/`.
+- Source de vérité : `docs/site/Cahier_des_charges_Site_ScanLinkPay.pdf (résumé texte : CDC_RESUME_TEXTE.md)` (cahier des charges à jour) ; avancement : `docs/site/CDC_SUIVI.md`. Maquettes : `docs/site/maquettes/`.
 - **Astro + îlots React + Tailwind**, site statique, projet séparé de `linkpay-web` (CDC §11). Charte de l'application, Poppins, clair/sombre.
 - **Aucune valeur qui change n'est écrite dans le site** : `src/lib/site-data.ts` = copie de secours ; le site lit l'API publique (`PUBLIC_API_URL`) avec cache du navigateur (jamais une page vide). Badges Google Play / Microsoft Store toujours visibles, « Bientôt » tant que le lien est vide.
 - **Billets de francs congolais en fond du héros** (demande du patron, CDC §3) : la reproduction de billets est souvent réglementée ; **à confirmer auprès de la BCC ou d'un juriste avant publication** (CDC §10, point 10). Retrait en une ligne : supprimer `.hero-notes` dans `src/styles/global.css`.
