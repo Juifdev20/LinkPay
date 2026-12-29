@@ -3,9 +3,9 @@
 Légende : [x] fait · [ ] reste. Mis à jour à chaque lot poussé sur `site_scanlinkpay`.
 
 ## Lot A — fondations et accueil
-- [ ] Projet `linkpay-site` (Astro + React + Tailwind, Poppins, charte, clair/sombre)
-- [ ] Accueil : 12 blocs du §15.2, version ordinateur et mobile
-- [ ] Barre fixe, menu burger, bouton Télécharger, pied de page
+- [x] Projet `linkpay-site` (Astro + React + Tailwind, Poppins, charte, clair/sombre)
+- [x] Accueil : 12 blocs du §15.2, version ordinateur et mobile (billets en fond, badges « Bientôt », onglets, FAQ)
+- [x] Barre fixe, menu burger, bouton Télécharger, pied de page, bandeau d'information, service worker
 
 ## Lot B — téléchargement, tarifs, contenu
 - [ ] Télécharger (3 onglets, badges « Bientôt », APK/.exe, bloc iPhone/Mac)

@@ -1,0 +1,62 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SiteBanner } from '../components/Islands';
+
+interface Props { title: string; description?: string; hero?: boolean; path?: string }
+const { title, description = "ScanLinkPay : portefeuille en francs et en dollars, paiement par QR, caisse qui marche sans réseau, stock et rapports. Pensé pour la République démocratique du Congo.", hero = false, path = Astro.url.pathname } = Astro.props;
+const full = title.includes('ScanLinkPay') ? title : `${title} · ScanLinkPay`;
+const canonical = new URL(path, Astro.site).toString();
+---
+<!doctype html>
+<html lang="fr" data-theme="light" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0a1270" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ScanLinkPay" />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('/logo.png', Astro.site).toString()} />
+    <meta name="twitter:card" content="summary" />
+    <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', name: 'ScanLinkPay', url: Astro.site?.toString(), logo: new URL('/logo.png', Astro.site).toString(), slogan: 'Payez. Recevez. Simplement.' })} />
+    <script is:inline>
+      // Thème : préférence enregistrée, sinon celle de l'appareil. Appliqué avant l'affichage (pas de flash).
+      (function () {
+        var d = document.documentElement;
+        d.classList.remove('no-js');
+        var t = null;
+        try { t = localStorage.getItem('slp-theme'); } catch (e) {}
+        if (!t) t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        d.dataset.theme = t;
+      })();
+    </script>
+  </head>
+  <body>
+    <a href="#contenu" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-navy">Aller au contenu</a>
+    <SiteBanner client:idle />
+    <Header hero={hero} />
+    <main id="contenu" class={hero ? '' : 'pt-[68px]'}><slot /></main>
+    <Footer />
+    <script is:inline>
+      // Apparition douce au défilement (désactivée si le visiteur préfère moins d'animations).
+      (function () {
+        var els = [].slice.call(document.querySelectorAll('.reveal'));
+        var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (calm || !('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
+        var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: 0.12 });
+        els.forEach(function (e) { io.observe(e); });
+      })();
+      // Pages déjà vues : consultables sans réseau (CDC §9).
+      if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(function () {});
+    </script>
+  </body>
+</html>

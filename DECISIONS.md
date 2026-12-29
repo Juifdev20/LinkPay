@@ -4,6 +4,14 @@ Journal des décisions non triviales, les plus récentes en haut. À lire avant 
 à la base. Toute nouvelle décision importante ajoute une section ici. L'état du travail et ce qui reste : `docs/REPRISE.md`.
 
 
+## 29/12/2026 — Site vitrine ScanLinkPay (branche `site_scanlinkpay`, dossier `linkpay-site`)
+
+- Source de vérité : `docs/site/CDC_Site_ScanLinkPay.md` (cahier des charges à jour) ; avancement : `docs/site/CDC_SUIVI.md`. Maquettes : `docs/site/maquettes/`.
+- **Astro + îlots React + Tailwind**, site statique, projet séparé de `linkpay-web` (CDC §11). Charte de l'application, Poppins, clair/sombre.
+- **Aucune valeur qui change n'est écrite dans le site** : `src/lib/site-data.ts` = copie de secours ; le site lit l'API publique (`PUBLIC_API_URL`) avec cache du navigateur (jamais une page vide). Badges Google Play / Microsoft Store toujours visibles, « Bientôt » tant que le lien est vide.
+- **Billets de francs congolais en fond du héros** (demande du patron, CDC §3) : la reproduction de billets est souvent réglementée ; **à confirmer auprès de la BCC ou d'un juriste avant publication** (CDC §10, point 10). Retrait en une ligne : supprimer `.hero-notes` dans `src/styles/global.css`.
+- À fournir (CDC §13) : URL de l'application (`PUBLIC_APP_URL`), domaine du site (`SITE_URL`), liens de téléchargement, contacts, textes légaux.
+
 ## 28/10/2026 — Caisse offline-first (migration 097)
 
 Règle du patron : **toute fonctionnalité est offline-first** (rappelée dans `AGENTS.md`). Pour la Caisse :

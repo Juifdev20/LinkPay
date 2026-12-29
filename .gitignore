@@ -44,3 +44,7 @@ linkpay-web/dev-dist/
 # Fichiers de test temporaires (non à committer)
 linkpay-api/setup-test.mjs
 linkpay-api/.test-ids.json
+
+# Site vitrine : captures et journaux locaux
+.shots/
+linkpay-site/prev.log

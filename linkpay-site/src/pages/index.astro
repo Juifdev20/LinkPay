@@ -1,0 +1,194 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { PhoneWallet, DeskPos, CardMock } from '../components/Mocks';
+import { StoreBadges, DirectDownload, ForWho, DownloadTabs, Faq } from '../components/Islands';
+import { HOME_FAQ } from '../lib/faq';
+import { APP_URL } from '../lib/site-data';
+
+const networks = ['Airtel Money', 'Orange Money', 'M-Pesa', 'Africell'];
+const stats = [
+  ['2', 'devises, jamais mélangées'],
+  ['0', 'réseau nécessaire pour vendre en espèces'],
+  ['24 h', 'de pause après un changement sensible'],
+  ['3', 'plateformes : Android, Windows, web'],
+];
+// Les 12 fonctions de la grille (CDC §15.2, bloc 5). `soon` = « Bientôt » tant que la fonction n'est pas ouverte.
+const features = [
+  ['wallet', 'Portefeuille CDF et USD', 'Deux comptes distincts dans la même application. Aucun mélange.'],
+  ['qr', 'Payer et encaisser par QR', 'Un scan, votre PIN, c’est payé. Confirmation immédiate.'],
+  ['send', 'Envoyer et recevoir', 'Entre utilisateurs, par numéro ou par QR, en quelques secondes.'],
+  ['smartphone', 'Mobile Money', 'Rechargez et retirez avec Airtel, Orange, M-Pesa et Africell.'],
+  ['receipt', 'Caisse enregistreuse', 'Tickets avec TVA, paiement mixte espèces + QR, monnaie calculée.'],
+  ['wifioff', 'Vend sans réseau', 'La caisse continue en espèces et se synchronise toute seule.'],
+  ['package', 'Stock et inventaire', 'Codes-barres, seuils d’alerte, inventaire par rayon.'],
+  ['chart', 'Rapports clairs', 'Ventes par jour, mois, année et par vendeur, avec les marges.'],
+  ['card', 'Carte ScanLinkPay', 'Une carte avec votre QR : présentez-la, scannez, confirmez.'],
+  ['truck', 'Réseau de fournisseurs', 'Espace fournisseur et commandes entre entreprises.'],
+  ['link', 'Liens et API de paiement', 'Faites payer par lien, ou intégrez le paiement à votre application.'],
+  ['landmark', 'Bureau d’échange', 'Changez CDF et USD depuis l’application.', true],
+] as [string, string, string, boolean?][];
+const security = [
+  ['lock', 'Code d’accès à 6 chiffres', 'Et biométrie sur les téléphones compatibles. Une session par appareil.'],
+  ['shield', 'PIN de transaction', 'Chaque paiement et chaque sortie d’argent est confirmé par votre PIN.'],
+  ['clock', 'Pause de 24 heures', 'Après un changement de mot de passe ou de PIN, aucun argent ne sort pendant 24 h.'],
+  ['book', 'Grand livre en double entrée', 'Un solde est la somme des écritures : jamais modifié à la main.'],
+  ['finger', 'Android vérifié', 'Intégrité de l’appareil contrôlée, captures d’écran noires.'],
+  ['file', 'Moteur de risque', 'Les opérations inhabituelles sont vérifiées avant d’aboutir.'],
+];
+---
+<Base title="ScanLinkPay · Payez. Recevez. Simplement." hero path="/">
+  <!-- 1. En-tête et héros -->
+  <section class="hero text-white">
+    <div class="hero-notes" aria-hidden="true"></div>
+    <div class="absolute -left-24 bottom-8 h-72 w-72 rounded-full border-[26px] border-sky/30" aria-hidden="true"></div>
+    <div class="wrap relative grid items-center gap-10 pb-16 pt-[120px] lg:grid-cols-[1.05fr_1fr] lg:pb-20 lg:pt-[140px]">
+      <div>
+        <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-medium backdrop-blur"><i class="h-1.5 w-1.5 rounded-full bg-emerald-400"></i>Pensé pour la République démocratique du Congo</span>
+        <h1 class="mt-5 text-[2.6rem] font-extrabold leading-[1.05] tracking-tight md:text-6xl">Payez. Recevez.<br /><span class="text-sky">Simplement.</span></h1>
+        <p class="mt-5 max-w-lg text-base text-white/80 md:text-lg">Portefeuille en francs et en dollars, paiement par QR, caisse qui marche sans réseau, stock et rapports. Sur téléphone comme sur ordinateur.</p>
+        <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+          <a href={`${APP_URL}/register`} class="btn btn-primary">Créer un compte gratuit</a>
+          <a href="#fonctionnalites" class="btn btn-ghost">Voir les fonctionnalités</a>
+        </div>
+        <StoreBadges client:load className="mt-6 flex-col sm:flex-row" />
+        <div class="mt-3 flex flex-wrap gap-3"><DirectDownload client:load kind="android" light /><DirectDownload client:load kind="windows" light /></div>
+        <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[11px] text-white/70">
+          {['CDF et USD', 'Fonctionne hors ligne', 'Mobile Money'].map((t) => <li class="flex items-center gap-1.5"><Icon name="check" size={13} />{t}</li>)}
+        </ul>
+      </div>
+      <div class="relative mx-auto h-[440px] w-full max-w-[560px] md:h-[470px]">
+        <div class="absolute left-0 top-0 z-10 hidden items-center gap-2 rounded-xl bg-white px-3 py-2 text-navy shadow-pop sm:flex"><span class="grid h-7 w-7 place-items-center rounded-lg bg-[#eef1ff] text-brand"><Icon name="qr" size={14} /></span><span class="text-[10px] leading-tight"><b class="block text-xs">Paiement reçu</b>12,00 $ · Boutique Mwangaza</span></div>
+        <div class="absolute right-0 top-10 w-[88%]"><DeskPos className="!rounded-2xl" /></div>
+        <div class="absolute bottom-0 left-0 z-[5] w-[190px] sm:w-[230px]"><PhoneWallet className="!w-full" /></div>
+        <div class="absolute bottom-12 right-0 z-10 hidden items-center gap-2 rounded-xl bg-white px-3 py-2 text-navy shadow-pop sm:flex"><span class="grid h-7 w-7 place-items-center rounded-full bg-emerald-100 text-emerald-600"><Icon name="check" size={14} /></span><span class="text-[10px] leading-tight"><b class="block text-xs">Synchronisé</b>3 ventes envoyées</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Réseaux Mobile Money -->
+  <section class="border-b border-line bg-surface py-5">
+    <div class="wrap flex flex-wrap items-center justify-center gap-x-4 gap-y-3">
+      <span class="text-xs text-muted">Rechargez et retirez avec</span>
+      {networks.map((n) => <span class="chip"><Icon name="smartphone" size={13} class="text-muted" />{n}</span>)}
+    </div>
+  </section>
+
+  <!-- 3. Chiffres clés -->
+  <section class="bg-surface py-12">
+    <dl class="wrap grid grid-cols-2 gap-8 text-center md:grid-cols-4">
+      {stats.map(([n, l]) => <div class="reveal"><dt class="text-4xl font-extrabold text-brand dark:text-sky">{n}</dt><dd class="mx-auto mt-1 max-w-[180px] text-xs text-muted">{l}</dd></div>)}
+    </dl>
+  </section>
+
+  <!-- 4. Pour qui -->
+  <section class="bg-soft py-20">
+    <div class="wrap">
+      <div class="text-center"><div class="eyebrow">Pour qui</div><h2 class="h2">Une application, tous les profils</h2><p class="lead mx-auto">Chacun voit seulement ce qui le concerne.</p></div>
+      <ForWho client:visible />
+    </div>
+  </section>
+
+  <!-- 5. Grille des fonctionnalités -->
+  <section id="fonctionnalites" class="py-20">
+    <div class="wrap">
+      <div class="text-center"><div class="eyebrow">Fonctionnalités</div><h2 class="h2">Tout pour payer, encaisser et gérer</h2><p class="lead mx-auto">De l’achat du quotidien à la gestion de plusieurs stations.</p></div>
+      <ul class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {features.map(([i, t, d, soon]) => (
+          <li class="card reveal !p-5">
+            <span class="grid h-10 w-10 place-items-center rounded-xl bg-soft text-brand dark:text-sky"><Icon name={i} size={18} /></span>
+            <h3 class="mt-4 flex items-center gap-2 text-sm font-bold text-ink">{t}{soon && <span class="soon-amber">Bientôt</span>}</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-muted">{d}</p>
+          </li>
+        ))}
+      </ul>
+      <div class="mt-8 text-center"><a href="/fonctionnalites" class="btn btn-outline">Toutes les fonctionnalités <Icon name="arrow" size={15} /></a></div>
+    </div>
+  </section>
+
+  <!-- 6. Caisse hors réseau -->
+  <section class="bg-soft py-20">
+    <div class="wrap grid items-center gap-10 lg:grid-cols-[1fr_1.15fr]">
+      <div>
+        <div class="eyebrow">Caisse POS</div>
+        <h2 class="h2">Vendez même quand le réseau tombe</h2>
+        <p class="lead">La caisse continue en espèces, garde la file des ventes et se synchronise toute seule au retour du réseau.</p>
+        <ul class="check mt-6 space-y-2.5">
+          <li>Tickets avec TVA, mise en attente, annulation autorisée par PIN.</li>
+          <li>Paiement mixte espèces + QR ScanLinkPay, monnaie calculée.</li>
+          <li>Codes-barres par caméra ou lecteur USB, impression directe (Windows).</li>
+        </ul>
+      </div>
+      <div class="reveal"><DeskPos /></div>
+    </div>
+  </section>
+
+  <!-- 7. Carte ScanLinkPay -->
+  <section class="py-20">
+    <div class="wrap grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
+      <div class="reveal rounded-[2rem] bg-gradient-to-br from-[#0f24c9] to-[#1230f8] p-6 md:p-10"><CardMock className="mx-auto" /></div>
+      <div>
+        <div class="eyebrow">Carte ScanLinkPay</div>
+        <h2 class="h2">Votre QR sur une carte</h2>
+        <p class="lead">Présentez la carte, le commerçant scanne, vous confirmez avec votre PIN. Pas besoin de téléphone chargé ni de réseau fort.</p>
+        <ul class="check mt-6 space-y-2.5">
+          <li>Un paiement confirmé par votre code PIN.</li>
+          <li>Une carte pour chaque portefeuille.</li>
+          <li>Blocage immédiat en cas de perte.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Trois étapes -->
+  <section class="bg-soft py-20">
+    <div class="wrap">
+      <div class="text-center"><div class="eyebrow">Comment ça marche</div><h2 class="h2">Prêt en trois étapes</h2></div>
+      <ol class="mt-12 grid gap-4 md:grid-cols-3">
+        {[['Créez votre compte', 'Quelques minutes, avec votre téléphone. Un numéro ScanLinkPay vous est attribué.'], ['Alimentez votre portefeuille', 'Par Mobile Money, en francs ou en dollars. Vos deux monnaies restent séparées.'], ['Payez, encaissez, gérez', 'Scannez un QR, envoyez de l’argent ou ouvrez la caisse de votre commerce.']].map(([t, d], i) => (
+          <li class="card reveal"><span class="grid h-8 w-8 place-items-center rounded-lg bg-brand text-sm font-bold text-white">{i + 1}</span><h3 class="mt-4 text-sm font-bold">{t}</h3><p class="mt-1.5 text-xs text-muted">{d}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 9. Sécurité -->
+  <section class="dark-sec relative overflow-hidden bg-[#0a1270] py-20 text-white">
+    <div class="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-brand/40" aria-hidden="true"></div>
+    <div class="wrap relative">
+      <div class="eyebrow !text-sky">Sécurité</div>
+      <h2 class="mt-2 max-w-xl text-3xl font-extrabold leading-tight md:text-4xl">Votre argent est protégé, à chaque étape</h2>
+      <p class="mt-3 max-w-lg text-white/70">Des protections pensées pour ce qui compte : que personne d’autre que vous ne puisse sortir votre argent.</p>
+      <ul class="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {security.map(([i, t, d]) => (
+          <li class="reveal rounded-2xl border border-white/10 bg-white/[.06] p-5"><span class="grid h-9 w-9 place-items-center rounded-lg bg-white/10 text-sky"><Icon name={i} size={16} /></span><h3 class="mt-4 text-sm font-bold">{t}</h3><p class="mt-1.5 text-xs text-white/65">{d}</p></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 10. Téléchargement -->
+  <section id="telecharger" class="py-20">
+    <div class="wrap">
+      <div class="text-center"><div class="eyebrow">Télécharger</div><h2 class="h2">ScanLinkPay partout avec vous</h2><p class="lead mx-auto max-w-xl">Sur téléphone, sur ordinateur ou dans le navigateur : un seul compte, tous vos appareils.</p></div>
+      <div class="mx-auto mt-10 max-w-4xl"><DownloadTabs client:visible /></div>
+    </div>
+  </section>
+
+  <!-- 11. FAQ -->
+  <section class="bg-soft py-20">
+    <div class="wrap"><div class="text-center"><div class="eyebrow">Questions fréquentes</div><h2 class="h2">Vous avez des questions ?</h2></div><Faq client:visible items={HOME_FAQ} /></div>
+  </section>
+
+  <!-- 12. Appel final -->
+  <section class="py-20">
+    <div class="wrap">
+      <div class="relative overflow-hidden rounded-[2rem] bg-brand-gradient px-6 py-14 text-center text-white md:px-12">
+        <div class="absolute -left-10 -top-10 h-52 w-52 rounded-full border-[22px] border-white/15" aria-hidden="true"></div>
+        <h2 class="relative text-3xl font-extrabold md:text-4xl">Prêt à simplifier vos paiements ?</h2>
+        <p class="relative mx-auto mt-3 max-w-md text-sm text-white/80">Créez votre compte en quelques minutes, ou téléchargez l’application pour votre téléphone et votre ordinateur.</p>
+        <div class="relative mt-7 flex flex-col justify-center gap-3 sm:flex-row"><a href={`${APP_URL}/register`} class="btn btn-white">Créer un compte</a><a href="/telecharger" class="btn btn-ghost">Télécharger l’application</a></div>
+      </div>
+    </div>
+  </section>
+</Base>

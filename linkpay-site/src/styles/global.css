@@ -1,0 +1,60 @@
+@import '@fontsource/poppins/400.css';
+@import '@fontsource/poppins/500.css';
+@import '@fontsource/poppins/600.css';
+@import '@fontsource/poppins/700.css';
+@import '@fontsource/poppins/800.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: 10 18 112;
+  --muted: 92 98 130;
+  --soft: 241 244 255;
+  --surface: 255 255 255;
+  --line: 222 227 247;
+  --page: #ffffff;
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --ink: 236 240 255;
+  --muted: 160 168 206;
+  --soft: 14 21 70;
+  --surface: 12 18 62;
+  --line: 38 48 112;
+  --page: #060b3a;
+  color-scheme: dark;
+}
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }
+body { background: var(--page); color: rgb(var(--ink)); font-family: Poppins, ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[1200px] px-4 md:px-6; }
+  .eyebrow { @apply text-[11px] font-bold uppercase tracking-[.18em] text-brand; }
+  .dark-sec .eyebrow, .hero .eyebrow { @apply text-sky; }
+  :root[data-theme='dark'] .eyebrow { @apply text-sky; }
+  .h2 { @apply mt-2 text-3xl font-extrabold leading-tight tracking-tight text-ink md:text-4xl; }
+  .lead { @apply mt-3 text-base text-muted md:text-lg; }
+  .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky; }
+  .btn-primary { @apply bg-brand text-white shadow-[0_8px_24px_rgba(18,48,248,.35)] hover:brightness-110; }
+  .btn-white { @apply bg-white text-navy hover:bg-white/90; }
+  .btn-ghost { @apply border border-white/30 bg-white/10 text-white backdrop-blur hover:bg-white/20; }
+  .btn-outline { @apply border border-line bg-surface text-ink hover:border-brand; }
+  .card { @apply rounded-2xl border border-line bg-surface p-5 shadow-card; }
+  .chip { @apply inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink; }
+  .soon { @apply rounded-full bg-sky px-2 py-[2px] text-[9px] font-bold uppercase tracking-wider text-navy; }
+  .soon-amber { @apply rounded-full bg-amber-100 px-2 py-[2px] text-[9px] font-bold uppercase tracking-wider text-amber-800; }
+  .check li { @apply flex items-start gap-2 text-sm text-muted; }
+  .check li::before { content: ''; margin-top: 3px; height: 16px; width: 16px; flex-shrink: 0; border-radius: 9999px; background: rgb(16 185 129 / .15) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316a34a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center / 12px no-repeat; }
+}
+
+.reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+.reveal.in { opacity: 1; transform: none; }
+.no-js .reveal { opacity: 1; transform: none; }
+
+.hero { background: linear-gradient(135deg, #0a1270 0%, #0f24c9 60%, #1230f8 100%); position: relative; overflow: hidden; }
+.hero-notes { position: absolute; inset: 0; background: url('/img/billets.webp') right 8% top 30px / 420px auto no-repeat; opacity: .13; mix-blend-mode: luminosity; filter: blur(.6px); pointer-events: none; transform: rotate(8deg); }
+@media (max-width: 759px) { .hero-notes { background-position: right -60px bottom 10px; background-size: 340px auto; opacity: .1; } }
